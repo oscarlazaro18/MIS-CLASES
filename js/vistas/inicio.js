@@ -40,7 +40,7 @@ export async function inicio() {
     <section class="hero">
       <div class="titulo">${proxima
     ? `<h2>${esc(proxima.grupo.nombre)}</h2><p>Próxima clase por preparar: ${DIAS[proxima.grupo.dia - 1].toLowerCase()} ${fechaCorta(proxima.fecha)}, ${esc(proxima.grupo.hora)}</p></div>
-      <a class="btn grande" href="#/grupo/${esc(proxima.grupo.id)}">Continuar</a>`
+      <a class="btn grande" href="#/generar/${esc(proxima.grupo.id)}">Continuar</a>`
     : `<h2>Tu próxima clase</h2><p>Aparecerá aquí cuando crees tus grupos.</p></div>
       <a class="btn grande" href="#/editar-grupo/nuevo">Crear un grupo</a>`}
     </section>
@@ -50,5 +50,5 @@ export async function inicio() {
       ${estadistica(total, 'ejercicios en la base')}
       ${estadistica(fechaCorta(base.actualizado).replace(/\/\d\d(\d\d)$/, '/$1'), 'base actualizada')}
     </section>
-    <section class="accesos" aria-label="Secciones">${ACCESOS.map(acceso).join('')}</section>`;
+    <section class="accesos" aria-label="Secciones">${ACCESOS.map((a) => acceso(a[0] === 'generar' && proxima ? a.with(4, `#/generar/${esc(proxima.grupo.id)}`) : a)).join('')}</section>`;
 }

@@ -66,6 +66,16 @@ export async function borrarSesion(id) {
   escribir('sesiones', leer('sesiones', []).filter((s) => s.id !== id));
 }
 
+// Borrador de clase: uno por grupo, separado del historial. { fecha, objetivo, vuelta, bloques }
+export async function getBorrador(grupoId) { return leer('borradores', {})[grupoId] ?? null; }
+export async function guardarBorrador(grupoId, borrador) {
+  escribir('borradores', { ...leer('borradores', {}), [grupoId]: borrador });
+}
+export async function borrarBorrador(grupoId) {
+  const { [grupoId]: _, ...resto } = leer('borradores', {});
+  escribir('borradores', resto);
+}
+
 // Objetivo semanal: { id, semana, texto }. Uno por semana: el id es la fecha del lunes. Texto vacío = quitarlo.
 export async function getObjetivos() {
   return leer('objetivos', []).sort((a, b) => b.semana.localeCompare(a.semana));

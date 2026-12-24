@@ -7,6 +7,7 @@ import { inicio } from './vistas/inicio.js';
 import { vistaGrupos } from './vistas/grupos.js';
 import { vistaGrupo } from './vistas/grupo.js';
 import { vistaEditarGrupo } from './vistas/editar-grupo.js';
+import { vistaGenerar } from './vistas/generar.js';
 import { vistaObjetivo } from './vistas/objetivo.js';
 import { vistaBase } from './vistas/base.js';
 import { vistaAjustes } from './vistas/ajustes.js';
@@ -23,6 +24,7 @@ const VISTAS = {
   grupos: vistaGrupos,
   grupo: vistaGrupo,
   'editar-grupo': vistaEditarGrupo,
+  generar: vistaGenerar,
   objetivo: vistaObjetivo,
   historial: pendiente('Historial', '1f'),
   base: vistaBase,

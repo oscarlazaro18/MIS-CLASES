@@ -1,0 +1,135 @@
+// Generar la clase de un grupo. El borrador se conserva aunque se cierre la web, pero NO entra en el historial hasta guardarlo.
+import { borrarBorrador, getAjustes, getBase, getBorrador, getEjercicios, getGrupo, getObjetivos, getSesiones, guardarAjustes, guardarBorrador, guardarSesion } from '../datos/repositorio.js';
+import { esFecha, lunesDe, proximaFecha } from '../fechas.js';
+import { cambiarBloque, generarBloques, vecesSeguidas } from '../generador.js';
+import { explicar } from '../objetivos.js';
+import { origenes } from '../plantillas.js';
+import { textoClase } from '../texto-clase.js';
+import { dificultad, esc, etiquetaFase, fechaCorta, opciones, titulo } from '../ui.js';
+
+let datos = null; // { fecha, objetivo, propio } del formulario; propio = objetivo cambiado a mano
+
+const objetivoDe = async (fecha) =>
+  (esFecha(fecha) ? (await getObjetivos()).find((o) => o.semana === lunesDe(fecha))?.texto : '') ?? '';
+
+async function contexto(grupo, borrador) {
+  const [sesiones, ejercicios, ajustes] = await Promise.all([getSesiones(grupo.id), getEjercicios(), getAjustes()]);
+  return {
+    grupo, ejercicios, objetivo: borrador.objetivo, incluirDudosos: Boolean(ajustes.incluirDudosos),
+    sesiones: sesiones.filter((s) => s.fecha <= borrador.fecha),
+    semilla: `${grupo.id}|${borrador.fecha}|${borrador.objetivo}|${borrador.vuelta}`,
+  };
+}
+
+function editorBloque(b, i) {
+  const deBase = b.pestanas.length > 0;
+  return `<div class="bloque">
+    <label class="campo">Título<input name="titulo" data-bloque="${i}" value="${esc(b.titulo)}"></label>
+    <label class="campo">Ejercicio<textarea name="texto" data-bloque="${i}">${esc(b.texto)}</textarea></label>
+    ${b.ejercicioId ? `<div class="fila">${dificultad(b.dificultad)}${etiquetaFase(b.fase)}<span class="mute">${esc(b.motivo)}</span></div>` : ''}
+    ${b.notas ? `<p class="mute">Notas: ${esc(b.notas)}</p>` : ''}
+    ${b.material.length ? `<p>Material: ${esc(b.material.join(', '))}</p>` : ''}
+    ${b.aviso ? `<p class="aviso">${esc(b.aviso)}</p>` : ''}
+    <div class="fila">${deBase ? `<button class="btn peq" data-cambiar="${i}">Cambiar</button>` : ''}
+      ${deBase && !b.ejercicioId && !b.sinObjetivo && !b.clave ? `<button class="btn secundario peq" data-libre="${i}">Buscar sin el objetivo</button>` : ''}
+      <button class="btn secundario peq" data-subir="${i}" ${i ? '' : 'disabled'}>↑ Subir</button>
+      <button class="btn peligro peq" data-quitar="${i}">Quitar</button></div></div>`;
+}
+
+export async function vistaGenerar(id) {
+  const [grupo, borrador, ajustes, base, sesiones] = await Promise.all([getGrupo(id), getBorrador(id), getAjustes(), getBase(), getSesiones(id)]);
+  if (!grupo) return `${titulo('Grupo no encontrado')}<a href="#/grupos">Volver a Grupos</a>`;
+  if (!datos) {
+    const fecha = borrador?.fecha ?? proximaFecha(grupo, sesiones.map((s) => s.fecha));
+    datos = { fecha, objetivo: borrador?.objetivo ?? await objetivoDe(fecha), propio: Boolean(borrador) };
+  }
+  const seguidas = borrador ? vecesSeguidas(borrador.objetivo, sesiones.filter((s) => s.fecha <= borrador.fecha)) : 0;
+  return `
+    <a href="#/grupo/${esc(id)}">← ${esc(grupo.nombre)}</a>
+    ${titulo(borrador ? 'Borrador de clase' : 'Generar clase', borrador ? `${grupo.nombre} · ${fechaCorta(borrador.fecha)} · sin guardar todavía` : grupo.nombre)}
+    <section class="tarjeta">
+      <label class="campo">Fecha<input type="date" name="fecha" value="${esc(datos.fecha)}"></label>
+      <label class="campo">Objetivo (por defecto, el de la semana)<input name="objetivo" maxlength="120" value="${esc(datos.objetivo)}" placeholder="Volea, defensa…"></label>
+      <p class="mute">${esc(explicar(datos.objetivo))}</p>
+      <label class="opcion"><input type="checkbox" name="dudosos" ${ajustes.incluirDudosos ? 'checked' : ''}> Incluir ejercicios dudosos (?)</label>
+      <button class="btn ${borrador ? 'secundario' : 'grande'}" data-accion="generar">${borrador ? 'Volver a generar entera' : 'Generar clase'}</button>
+    </section>
+    ${borrador ? `
+    ${seguidas ? `<p class="aviso">Objetivo ya trabajado en ${seguidas === 1 ? 'la última clase' : `las ${seguidas} últimas clases`}: priorizo ejercicios del nivel del grupo antes que los más fáciles.</p>` : ''}
+    <section class="lista">${borrador.bloques.map(editorBloque).join('')}
+      <label class="campo">Añadir bloque<select name="anadir"><option value="-">Elegir…</option>${opciones(origenes(base.pestanas))}</select></label></section>
+    <section class="tarjeta"><h3>Así queda</h3><p class="clase" id="previa">${esc(textoClase(grupo, borrador))}</p></section>
+    <button class="btn grande" data-accion="guardar">Guardar en el historial</button>
+    <button class="btn peligro" data-accion="descartar">Descartar borrador</button>` : ''}`;
+}
+
+vistaGenerar.entrar = () => { datos = null; };
+
+vistaGenerar.cambio = async ({ name, value, checked, dataset }, id) => {
+  if (name === 'dudosos') { await guardarAjustes({ incluirDudosos: checked }); return false; }
+  if (name === 'objetivo') { datos.objetivo = value.trim(); datos.propio = true; return false; }
+  const borrador = await getBorrador(id);
+  if (name === 'fecha') {
+    datos.fecha = value;
+    if (!datos.propio) datos.objetivo = await objetivoDe(value);
+    if (borrador && esFecha(value)) await guardarBorrador(id, { ...borrador, fecha: value });
+    return true;
+  }
+  if (name === 'anadir') {
+    if (value === '-') return false;
+    const pestanas = value ? value.split('+') : [];
+    const estructura = [{ titulo: pestanas.length ? 'Extra' : '', pestanas, texto: '', clave: '' }];
+    const [nuevo] = generarBloques({ ...await contexto(await getGrupo(id), borrador), grupo: { ...await getGrupo(id), estructura }, ejercicios: [] });
+    borrador.bloques.push({ ...nuevo, aviso: '' });
+    const i = borrador.bloques.length - 1;
+    if (pestanas.length) borrador.bloques[i] = cambiarBloque(borrador.bloques, i, await contexto(await getGrupo(id), borrador));
+    await guardarBorrador(id, borrador);
+    return true;
+  }
+  borrador.bloques[dataset.bloque][name] = value.trim();
+  await guardarBorrador(id, borrador);
+  document.getElementById('previa').textContent = textoClase(await getGrupo(id), borrador);
+  return false;
+};
+
+vistaGenerar.clic = async ({ dataset }, id) => {
+  const [grupo, borrador] = await Promise.all([getGrupo(id), getBorrador(id)]);
+  if (dataset.accion === 'generar') {
+    if (!esFecha(datos.fecha)) throw new Error('Elige la fecha de la clase.');
+    if (borrador && !confirm('Se sustituirá el borrador actual, incluidos tus cambios. ¿Seguir?')) return false;
+    const nuevo = { fecha: datos.fecha, objetivo: datos.objetivo, vuelta: (borrador?.vuelta ?? 0) + 1 };
+    nuevo.bloques = generarBloques(await contexto(grupo, nuevo));
+    await guardarBorrador(id, nuevo);
+    return true;
+  }
+  if (dataset.accion === 'descartar') {
+    if (!confirm('¿Descartar el borrador? No quedará nada guardado.')) return false;
+    await borrarBorrador(id);
+    location.hash = `#/grupo/${id}`;
+    return false;
+  }
+  if (dataset.accion === 'guardar') {
+    const bloques = borrador.bloques.filter((b) => b.texto.trim());
+    if (!bloques.length) throw new Error('La clase está vacía.');
+    const repetida = (await getSesiones(id)).some((s) => s.fecha === borrador.fecha);
+    if (repetida && !confirm('Este grupo ya tiene una clase guardada ese día. ¿Guardar otra?')) return false;
+    await guardarSesion({
+      grupoId: id, fecha: borrador.fecha, objetivo: borrador.objetivo,
+      bloques: bloques.map(({ titulo: t, texto, ejercicioId, ejercicioIdTexto, pestana, fase, dificultad: d, golpes, material }) =>
+        ({ titulo: t, texto, ejercicioId, ejercicioIdTexto, pestana, fase, dificultad: d, golpes, material })),
+    });
+    await borrarBorrador(id);
+    location.hash = `#/grupo/${id}`;
+    return false;
+  }
+  const { bloques } = borrador;
+  if (dataset.cambiar) bloques[dataset.cambiar] = cambiarBloque(bloques, Number(dataset.cambiar), await contexto(grupo, borrador));
+  if (dataset.libre) {
+    bloques[dataset.libre].sinObjetivo = true;
+    bloques[dataset.libre] = cambiarBloque(bloques, Number(dataset.libre), await contexto(grupo, borrador));
+  }
+  if (dataset.subir) { const i = Number(dataset.subir); bloques.splice(i - 1, 0, ...bloques.splice(i, 1)); }
+  if (dataset.quitar) bloques.splice(Number(dataset.quitar), 1);
+  await guardarBorrador(id, borrador);
+  return true;
+};

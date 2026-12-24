@@ -28,7 +28,7 @@ const VACIAS = new Set(['para', 'desde', 'sobre', 'como', 'todo', 'toda', 'todos
 /** Golpes que nombra un texto. Quita antes expresiones que engañan ("cuadro de saque", "sin pared"…). */
 export function golpesEn(texto) {
   const t = normalizar(texto)
-    .replace(/\b(cuadros?|lineas?) de saque\b|\bsin (saque|pared)\b|\ba la derecha\b|\b(lado|parte) (de la )?derecha\b/g, ' ')
+    .replace(/\b(cuadros?|lineas?) de saque\b|\bsin (saque|pared)\b|\ba la derecha\b|\bal reves\b|\b(lado|parte) (de la )?derecha\b/g, ' ')
     .replace(/\b(voleas?|bandejas?|bajadas?) (de |por )?(derecha|dcha|reves|pared)( y (de )?(derecha|reves))?/g, '$1');
   return Object.keys(GOLPES).filter((g) => GOLPES[g][0].test(t));
 }
