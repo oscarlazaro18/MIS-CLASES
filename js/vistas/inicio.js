@@ -1,0 +1,42 @@
+import { getAjustes, getBase, getGrupos } from '../datos/repositorio.js';
+import { esc, fechaCorta, icono, titulo } from '../ui.js';
+
+const ACCESOS = [
+  ['grupos', 'Grupos', 'Tus grupos por día y hora', 'ambar', '#/grupos'],
+  ['generar', 'Generar clase', 'Prepara la próxima sesión', 'turquesa', '#/grupos'],
+  ['objetivo', 'Objetivo semanal', 'Lo que marca la escuela', 'rojo', '#/objetivo'],
+  ['historial', 'Historial', 'Clases ya dadas', 'morado', '#/historial'],
+  ['base', 'Base de datos', 'Ejercicios por tipo', 'verde', '#/base'],
+  ['resumen', 'Resumen', 'Semana, mes y temporada', 'rosa', '#/historial'],
+  ['copia', 'Copia de seguridad', 'Exportar e importar', 'pizarra', '#/ajustes'],
+  ['ajustes', 'Ajustes', 'Tema y nombre', 'carmesi', '#/ajustes'],
+  ['alumnos', 'Asistencia', 'Quién viene y su nivel', 'ambar', null, 'Fase 2'],
+  ['nube', 'Nube y cuenta', 'En todos tus dispositivos', 'morado', null, 'Fase 3'],
+];
+
+function acceso([ico, nombre, texto, color, ruta, fase]) {
+  const dentro = `${icono(ico)}<b>${nombre}</b><span>${texto}</span>`;
+  return ruta
+    ? `<a class="acceso" style="--acento:var(--${color})" href="${ruta}">${dentro}<span class="entrar">Entrar →</span></a>`
+    : `<div class="acceso" style="--acento:var(--${color})">${dentro}<span class="mute">Más adelante (${fase})</span></div>`;
+}
+
+const estadistica = (valor, texto) => `<div class="estadistica"><b>${esc(valor)}</b><span>${texto}</span></div>`;
+
+export async function inicio() {
+  const [grupos, ajustes, base] = await Promise.all([getGrupos(), getAjustes(), getBase()]);
+  const total = base.pestanas.reduce((n, p) => n + p.ejercicios.length, 0);
+  return `
+    ${titulo(ajustes.nombre ? `¡Hola, ${ajustes.nombre}!` : '¡Hola!', 'Prepara tus clases de la semana.')}
+    <section class="hero">
+      <div class="titulo"><h2>Tu próxima clase</h2><p>Aparecerá aquí cuando crees tus grupos.</p></div>
+      <a class="btn grande" href="#/grupos">Continuar</a>
+    </section>
+    <section class="estadisticas" aria-label="Datos">
+      ${estadistica(grupos.length, 'grupos activos')}
+      ${estadistica(0 /* se calcula en 1f */, 'clases esta semana')}
+      ${estadistica(total, 'ejercicios en la base')}
+      ${estadistica(fechaCorta(base.actualizado).replace(/\/\d\d(\d\d)$/, '/$1'), 'base actualizada')}
+    </section>
+    <section class="accesos" aria-label="Secciones">${ACCESOS.map(acceso).join('')}</section>`;
+}

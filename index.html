@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clases de pádel</title>
+<meta name="description" content="Prepara tus clases de pádel, organiza tus grupos y guarda el historial.">
+<meta name="theme-color" content="#14161C">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='7' fill='%231E5BFF'/><path d='M12 4a4.500 4.500 0 0 0-4.500 4.500c0 3 2.200 4 3 6h3c.8-2 3-3 3-6A4.500 4.500 0 0 0 12 4zM12 15v5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/></svg>">
+<script>try { document.documentElement.dataset.tema = localStorage.getItem('clasesPadel.tema') || 'oscuro'; } catch {}</script>
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/base.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="cabecera"><div class="ancho" id="cabecera"></div></header>
+<nav class="nav" aria-label="Secciones"><div class="ancho" id="menu"></div></nav>
+<main id="principal" tabindex="-1"><div class="ancho" id="vista"><p class="mute">Cargando…</p></div></main>
+<footer class="pie">Tus datos se guardan solo en este navegador.</footer>
+<noscript><p class="aviso error">Esta web necesita JavaScript activado.</p></noscript>
+<script>if (location.protocol === 'file:') document.getElementById('vista').innerHTML = '<p class="aviso error">Abierta como archivo no funciona: hay que abrirla desde un servidor local (mira cómo probarla en CLAUDE.md).</p>';</script>
+</body>
+</html>

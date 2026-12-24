@@ -2,7 +2,7 @@
 
 Web para que un entrenador de pádel prepare sus clases: lee una base de ejercicios, organiza grupos por día y hora, genera clases sin repetir ejercicios y guarda el historial. Se usa sobre todo en el móvil, en pista.
 
-## Estado: Fase 1. Hecho: 1a. Siguiente: 1b
+## Estado: Fase 1. Hecho: 1a y 1b. Siguiente: 1c
 - Fase 1 (local): 1a datos · 1b estilos · 1c grupos y días · 1d objetivo semanal · 1e generador · 1f historial, exportar y copia JSON · 1g móvil y GitHub Pages
 - Fase 2: alumnos sin nombre (nivel, niño/adulto), asistencia y niveles mezclados
 - Fase 3: nube y cuentas (Firebase o Supabase) · Fase 4: diseño final y otros entrenadores
@@ -14,7 +14,9 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 ## Estructura
 - `data/`: un CSV por pestaña + `indice.json` (lista de pestañas y fecha de la base)
 - `js/datos/`: `repositorio.js` (única puerta a los datos), `ejercicios.js` y `csv.js` (cargador), `almacen.js` (localStorage)
-- `tests/`: `node --test tests/*.test.mjs`
+- `css/tema.css` (TODOS los colores) y `css/base.css` (componentes) · `fonts/` (Sora y JetBrains Mono)
+- `js/app.js` (cabecera, menú y rutas `#/…`), `js/vistas/` (una por sección), `js/ui.js` (piezas comunes), `js/tema.js`
+- Pruebas: `node --test tests/*.test.mjs` · Ver la web: `python -m http.server` y abrir http://localhost:8000
 
 ## Código
 - HTML + CSS + módulos ES, sin compilación ni dependencias. Todo en castellano (textos y nombres).
@@ -26,4 +28,6 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 - Actualizar la base: reemplazar los CSV y cambiar `actualizado` en `indice.json`. Pestaña nueva = una línea más ahí.
 - `id` = columna ID si existe; si no, hash de pestaña + texto. `idTexto` es siempre el hash. Las sesiones guardan ambos y una copia del texto; comparar por cualquiera de los dos.
 - Nunca guardar nombres de alumnos. Generador sin IA ni APIs.
+- Estilo: copia de la web de mecanografía en azul, cabecera siempre oscura. 2ª serie de gráficos en ámbar, tarjeta "Generar clase" en turquesa, racha cálida con llama. `#/estilos` es un muestrario temporal.
+- Hero, anillo, racha y "clases esta semana" están a cero: se conectan en 1c y 1f.
 - Pendiente: columna ID, hex del azul del club, repo público o privado (recordar que el CSV quedaría visible).
