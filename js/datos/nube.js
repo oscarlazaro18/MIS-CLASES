@@ -31,6 +31,8 @@ function poner(nuevo, texto = '') {
 function mensaje(e) {
   if (e.code === 'permission-denied') return 'Esta cuenta no tiene permiso para usar la nube.';
   if (e.code === 'resource-exhausted') return 'Se ha llegado al límite diario de la nube. Se pondrá al día más tarde.';
+  if (['auth/configuration-not-found', 'auth/operation-not-allowed'].includes(e.code)) return 'Falta activar la entrada con Google en la consola de Firebase.';
+  if (e.code === 'auth/unauthorized-domain') return `Falta autorizar ${location.hostname} en la consola de Firebase.`;
   if (e.code === 'auth/popup-blocked') return 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes e inténtalo otra vez.';
   if (e.code === 'auth/network-request-failed') return 'No hay conexión.';
   return e.message;
