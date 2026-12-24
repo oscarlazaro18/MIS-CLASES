@@ -1,0 +1,92 @@
+Ejercicio,Fase,Dificultad,Notas
+Saco de bandeja y punto libre,Ataque,●○○,Variante: bandeja cruzada; si llega a la doble pared vale doble
+Empiezo con volea y punto libre,Ataque,●○○,Iniciación
+Si gano de volea vale doble,Ataque,●○○,Variante con saque
+Si hago punto de bandeja vale doble / error de bandeja resta 1 (o doble para el rival),Ataque,●○○,Iniciación
+Si gano el punto en red vale doble,Ataque,●○○,Iniciación
+Tengo que coger una bola (o tocar el cono) para poder subir,Contraataque,●○○,"Variante: si los 2 cogen la bola, doble"
+Empiezo de globo (o les paso de globo) y punto libre,Contraataque,●○○,"Variante: saco de globo, transición y punto libre"
+Empiezo defendiendo (le tiro la bola atrás) y punto libre,Defensa,●○○,
+Empiezo con salida de pared (o doble pared) y punto libre,Defensa,●○○,Variante: el punto empieza cuando haya una spd o spr
+"Si hago salida de pared o doble pared y gano, vale doble",Defensa,●○○,
+2 pelotas con pared y punto libre,Defensa,●○○,Iniciación
+Rey de la pista,General,●○○,Niños
+Juego conmigo empezando con globo; si ganan 2 puntos seguidos vienen a mi campo,General,●○○,Niños
+Saco de derecha y jugamos,General,●○○,Niños
+Juego con salidas tirando la bola desde fuera; el que falla se va,General,●○○,Clínic
+Tenemos que tocarla todos y punto libre,General,●○○,Iniciación
+"Si cojo la bola que tengo al lado y gano el punto, suma doble",General,●○○,
+Puntuación de voleibol (a 10 o 15),General,●○○,Muy repetida
+"Si me bota delante no sumo (delante de la línea de saque, en el cuadro o delante de las marcas)",Ataque,●●○,Muy repetida. Variante 2vs1
+Si pierdo la red no sumo,Ataque,●●○,Variante: si me la quitan en las 2-3 primeras bolas
+Si gano el punto sin perder la red vale doble,Ataque,●●○,
+Si gano el punto sin que me llegue a botar vale doble,Ataque,●●○,
+Si gano en 3 golpes o menos vale doble,Ataque,●●○,Variante: 2 bolas o menos
+Winner en zona de ataque vale doble,Ataque,●●○,
+Si gano con bola a la valla (o con la siguiente) vale doble,Ataque,●●○,
+Si gano con bola al medio (o con la siguiente) vale doble,Ataque,●●○,Variante con saque
+"Si la bola toca el cristal 3 y gano, vale doble",Ataque,●●○,Variante: resta 1 a la pareja a la que le bota en el cristal
+Pongo rayas a 1 m de la red: si bota ahí vale doble,Ataque,●●○,
+Si consigo que bote en el cuadro de saque rival vale doble,Ataque,●●○,
+"Si gano con remate vale doble; si lo fallo o me vendo, doble para el rival",Ataque,●●○,
+"Solo bandejas o golpes aéreos: winner doble, error doble para el rival (o menos 1)",Ataque,●●○,
+"Los que sacan, si les bota en el campo no suman",Ataque,●●○,
+2vs1: ataca 1 y la bola no le puede botar delante,Ataque,●●○,Iniciación
+"Saco la bola y se juegan las 2 primeras al mismo defensor, luego libre",Ataque,●●○,Variante 2vs1: 1 bola a cada defensor y punto libre
+Tiro bola a los 2 que defienden y con esa tienen que subir sí o sí (globo o chiquita),Contraataque,●●○,Variante: con las 3 siguientes bolas
+Solo tengo 2 globos para subir,Contraataque,●●○,
+Tengo 3 bolas para subir a la red,Contraataque,●●○,Variante más fácil: 5 bolas
+No puedo subir hasta conseguir un bote en campo rival,Contraataque,●●○,Muy repetida
+Restadores solo pueden subir si bota en el otro campo,Contraataque,●●○,Variantes: detrás de la línea de saque / 2 veces en el cuadro de saque
+Si gano la red por abajo vale doble,Contraataque,●●○,Variante más dura: solo puedo subir por abajo
+Resto obligatorio de globo; si gano la red con él vale doble,Contraataque,●●○,
+Si gano de contraataque vale doble,Contraataque,●●○,
+Si gano la red con una chiquita y gano el punto vale doble,Contraataque,●●○,
+Si gano la red con una salida de pared y cierro el punto vale doble,Contraataque,●●○,
+Cuando me pasan de globo tengo 2 bolas para poder subir / si pierdo la red tengo 2 bolas para recuperarla,Contraataque,●●○,
+Defensores (o restadores) suman doble si ganan el punto en red,Contraataque,●●○,
+Solo puedo subir con una bola que bote por delante de la línea,Contraataque,●●○,
+Cada vez que juego globo tengo que subir (al menos el que lo tira),Contraataque,●●○,
+Saco libre pero tengo que subir sí o sí con esa bola / en las 3 primeras,Contraataque,●●○,
+No puedo jugar globo en las 2-3 primeras bolas,Defensa,●●○,Muy repetida. También al resto
+Las 2-3-4 primeras bolas (del que defiende) por abajo,Defensa,●●○,
+Solo 2 globos por situación de defensa,Defensa,●●○,Variante más dura: solo 1 globo
+Si el globo bota detrás de la línea de saque vale doble,Defensa,●●○,"Variante: con marcas; si no llega, resta 1"
+Si en defensa consigo un bote delante de los que atacan vale doble,Defensa,●●○,
+Solo puedo tirar globo con una bola de pared,Defensa,●●○,
+Solo se pueden jugar globos por el paralelo,Defensa,●●○,
+Resto por abajo: si resto a la volea de derecha de mi rival no sumo,Defensa,●●○,
+Contamos los golpes que pasan los que atacan / defienden,Defensa,●●○,"Variante: sumo las bolas que paso, gano al llegar a 50"
+Solo puedo jugar globo con una bola por delante,Defensa,●●○,
+Más menos 7: empiezan 0-0; cada winner suma +1 y cada error no forzado resta 1. Se acaba cuando una pareja llega a +7 o a -7,General,●●○,
+"El del 8: los 4 se pasan la bola haciendo un 8 (paralelo al de enfrente, el siguiente cruzado, otra vez paralelo...) y a partir de ahí se libera el punto",General,●●○,
+Primer punto vale doble,General,●●○,
+El punto no cuenta hasta que cada pareja ha tocado la bola 2 veces,General,●●○,
+Error en las 2 primeras bolas de cada pareja: punto doble para el rival,General,●●○,
+El marcador empieza en 5: una pareja gana al llegar a 0 y la otra a 10; cada punto mueve uno hacia tu lado,General,●●○,
+Set: todos los juegos empiezan 0-15 (o -15/15),General,●●○,Muy repetida en equipos
+"Set: si llego a 40 y no cierro, punto de oro",General,●●○,
+Set: con segundo saque no puedo sumar,General,●●○,También en tie a 15
+"Set cambiando de parejas, cada set empieza 2-2",General,●●○,
+Partido y pozo,General,●●○,Equipos
+Winner vale doble y error resta 1 (o doble para el rival),General,●●○,Muy repetida
+Si paso de una esquina a otra sin pasar por el centro no sumo,Ataque,●●●,
+Primera volea después del saque: obligatoria al que resta / al lado contrario de donde saco / al mismo que el saque,Ataque,●●●,También en formato set
+Si juego la primera volea después del saque a la derecha sin pared del restador no sumo,Ataque,●●●,
+Siempre uno de los que atacan (o sacan) en red,Ataque,●●●,También en formato set
+No se libera el punto hasta que los que volean han voleado a todos los cristales de fondo,Ataque,●●●,
+Si hago primer saque y gano el punto sin perder la red vale doble,Ataque,●●●,
+Si la bola me bota delante después de la bandeja no sumo,Ataque,●●●,
+Si me bota un globo del rival en cualquier parte no sumo,Ataque,●●●,
+"Subir la bola por los conos: 2 atacan y 2 defienden. Los que defienden tienen 3 conos junto a la valla y una bola en el cono de abajo. Durante el punto, cuando golpean, tienen que buscar tiempo para correr a la valla, subir la bola al cono siguiente y volver a seguir jugando. Cuando la bola llega al último cono pueden subir a la red y se juega el punto normal. Si pierden el punto, la bola baja un cono",Contraataque,●●●,NIVEL MUY AVANZADO. También es bueno trabajarlo en 2 contra 1 con nivel muy elevado. Normalmente 3 conos (más es demasiado). Variante sencilla: tiene que mover la bola para poder subir; si gana el punto en red vale doble
+Si gano la red bloqueando la bandeja vale doble,Contraataque,●●●,
+2vs1: el que defiende solo puede subir cuando le toquen 2 veces de revés; si gana en red vale doble,Contraataque,●●●,Variante: desbloqueo el globo al jugar 2 veces a la vr
+2vs1: el que defiende tiene 4 conos (o 2) y tiene que tocarlos todos para poder subir,Contraataque,●●●,
+"Saco de globo y según cómo sea deciden si suben, suben a bloquear o se quedan",Contraataque,●●●,
+Solo puedo subir con bola por los laterales (abajo; globo libre) / solo con globo al cristal 1 / de globo solo si va al 3,Contraataque,●●●,Tres variantes de la Mochila
+Si mi rival toca 2 voleas de derecha seguidas no puedo sumar,Defensa,●●●,NIVEL MUY AVANZADO
+Tiro un globo y la bandeja que me hacen después la tengo que defender sin que bote (no me puede botar detrás de la línea),Defensa,●●●,NIVEL MUY AVANZADO
+"Set: 2 errores no forzados en un mismo juego, pierdo el juego",General,●●●,
+"Set: si fallo el resto, punto doble para el rival",General,●●●,"Variante dura: si el restador falla, pierde el juego"
+"Si hay un winner, ganan el juego",General,●●●,
+El que saca empieza 0-30 abajo,General,●●●,
