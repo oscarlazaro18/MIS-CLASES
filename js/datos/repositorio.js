@@ -51,6 +51,7 @@ function guardarEn(coleccion, elemento) {
 export async function getGrupos({ archivados = false } = {}) {
   return leer('grupos', []).filter((g) => archivados || !g.archivado);
 }
+export async function getGrupo(id) { return leer('grupos', []).find((g) => g.id === id) ?? null; }
 export async function guardarGrupo(grupo) { return guardarEn('grupos', grupo); }
 
 // Sesión: { id, grupoId, fecha, objetivo, bloques: [{ titulo, texto, ejercicioId, ejercicioIdTexto }] }
@@ -65,9 +66,14 @@ export async function borrarSesion(id) {
   escribir('sesiones', leer('sesiones', []).filter((s) => s.id !== id));
 }
 
-// Objetivo semanal: { id, semana: 'aaaa-mm-dd' (lunes), texto }
-export async function getObjetivos() { return leer('objetivos', []); }
-export async function guardarObjetivo(objetivo) { return guardarEn('objetivos', objetivo); }
+// Objetivo semanal: { id, semana, texto }. Uno por semana: el id es la fecha del lunes. Texto vacío = quitarlo.
+export async function getObjetivos() {
+  return leer('objetivos', []).sort((a, b) => b.semana.localeCompare(a.semana));
+}
+export async function guardarObjetivo(semana, texto) {
+  if (texto) return guardarEn('objetivos', { id: semana, semana, texto });
+  return escribir('objetivos', leer('objetivos', []).filter((o) => o.semana !== semana));
+}
 
 export async function getAjustes() { return leer('ajustes', {}); }
 export async function guardarAjustes(cambios) {

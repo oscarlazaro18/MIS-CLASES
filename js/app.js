@@ -1,8 +1,13 @@
 // Arranque, cabecera y navegación por #/ruta.
-import { getAjustes, getGrupos } from './datos/repositorio.js';
+import { getAjustes, getGrupos, getSesiones } from './datos/repositorio.js';
+import { resumenSemanas } from './fechas.js';
 import { getTema, siguienteTema, TEMAS } from './tema.js';
 import { esc, icono, titulo } from './ui.js';
 import { inicio } from './vistas/inicio.js';
+import { vistaGrupos } from './vistas/grupos.js';
+import { vistaGrupo } from './vistas/grupo.js';
+import { vistaEditarGrupo } from './vistas/editar-grupo.js';
+import { vistaObjetivo } from './vistas/objetivo.js';
 import { vistaBase } from './vistas/base.js';
 import { vistaAjustes } from './vistas/ajustes.js';
 import { vistaEstilos } from './vistas/estilos.js';
@@ -10,27 +15,31 @@ import { vistaEstilos } from './vistas/estilos.js';
 const pendiente = (nombre, paso) => async () =>
   `${titulo(nombre)}<p class="aviso">Esta sección llegará en el paso ${paso}.</p>`;
 
-// Una vista es una función async que devuelve HTML; puede tener .clic(boton) y .cambio(campo).
+// Una vista es una función async (parametro) => HTML, donde el parámetro es lo que va tras la ruta: #/grupo/ID.
+// Puede tener .entrar(), al llegar a la sección (para empezar de cero), .clic(boton, parametro), que repinta salvo que devuelva false,
+// y .cambio(campo, parametro), que solo repinta si devuelve true.
 const VISTAS = {
   inicio,
-  grupos: pendiente('Grupos', '1c'),
-  objetivo: pendiente('Objetivo semanal', '1d'),
+  grupos: vistaGrupos,
+  grupo: vistaGrupo,
+  'editar-grupo': vistaEditarGrupo,
+  objetivo: vistaObjetivo,
   historial: pendiente('Historial', '1f'),
   base: vistaBase,
   ajustes: vistaAjustes,
   estilos: vistaEstilos,
 };
+const PADRE = { grupo: 'grupos', 'editar-grupo': 'grupos', generar: 'grupos', estilos: 'ajustes' }; // pestaña del menú que se marca
 const MENU = [['inicio', 'Inicio'], ['grupos', 'Grupos'], ['objetivo', 'Objetivo semanal'], ['historial', 'Historial'], ['base', 'Base de datos'], ['ajustes', 'Ajustes']];
 
 const $ = (id) => document.getElementById(id);
-const rutaActual = () => {
-  const ruta = location.hash.replace(/^#\/?/, '');
-  return Object.hasOwn(VISTAS, ruta) ? ruta : 'inicio';
-};
+const partes = () => location.hash.replace(/^#\/?/, '').split('/');
+const rutaActual = () => (Object.hasOwn(VISTAS, partes()[0]) ? partes()[0] : 'inicio');
+const parametro = () => partes()[1] ?? '';
 
 async function pintarCabecera() {
-  const [grupos, { nombre }] = await Promise.all([getGrupos(), getAjustes()]);
-  const semana = { hechas: 0, total: grupos.length, racha: 0 }; // hechas y racha se calculan en 1f
+  const [grupos, { nombre }, sesiones] = await Promise.all([getGrupos(), getAjustes(), getSesiones()]);
+  const semana = resumenSemanas(grupos, sesiones);
   const vuelta = 2 * Math.PI * 16;
   const tema = TEMAS.find((t) => t.id === getTema());
   $('cabecera').innerHTML = `
@@ -49,7 +58,7 @@ async function pintarVista() {
   const mio = ++turno;
   const ruta = rutaActual();
   let html;
-  try { html = await VISTAS[ruta](); } catch (error) {
+  try { html = await VISTAS[ruta](parametro()); } catch (error) {
     console.error(error);
     html = `<p class="aviso error">${esc(error.message)} Comprueba la conexión y recarga la página.</p>`;
   }
@@ -58,7 +67,7 @@ async function pintarVista() {
 }
 
 function pintarMenu() {
-  const ruta = rutaActual();
+  const ruta = PADRE[rutaActual()] ?? rutaActual();
   $('menu').innerHTML = MENU.map(([id, nombre]) => `<a href="#/${id}"${id === ruta ? ' aria-current="page"' : ''}>${nombre}</a>`).join('');
   const activo = $('menu').querySelector('[aria-current]');
   if (activo) $('menu').scrollLeft = activo.offsetLeft - ($('menu').clientWidth - activo.offsetWidth) / 2;
@@ -69,18 +78,24 @@ $('vista').addEventListener('click', async (e) => {
   const { clic } = VISTAS[rutaActual()];
   if (!boton || !clic) return;
   const [[clave, valor] = []] = Object.entries(boton.dataset);
-  await clic(boton);
+  try { if (await clic(boton, parametro()) === false) return; } catch (error) { alert(error.message); return; }
   await pintarVista();
   if (clave) $('vista').querySelector(`[data-${clave}="${CSS.escape(valor)}"]`)?.focus();
 });
 $('vista').addEventListener('change', async (e) => {
   const { cambio } = VISTAS[rutaActual()];
   if (!cambio) return;
-  try { await cambio(e.target); await pintarCabecera(); } catch (error) { alert(error.message); }
+  try {
+    const repintar = await cambio(e.target, parametro());
+    await pintarCabecera();
+    if (repintar === true) await pintarVista();
+  } catch (error) { alert(error.message); }
 });
 document.addEventListener('tema', () => { pintarCabecera(); if (rutaActual() === 'ajustes') pintarVista(); });
 window.addEventListener('hashchange', async () => {
+  VISTAS[rutaActual()].entrar?.();
   pintarMenu();
+  pintarCabecera();
   await pintarVista();
   scrollTo(0, 0);
   $('principal').focus({ preventScroll: true });

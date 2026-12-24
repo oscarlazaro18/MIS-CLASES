@@ -25,8 +25,8 @@ function hash(texto) {
 export function leerEtiquetas(texto, notas) {
   const n = normalizar(notas);
   return {
-    // "Variante niños: …" describe una variante; el ejercicio en sí no es de niños.
-    ninos: /(?<!variante (?:de |para )?)\bninos\b/.test(n),
+    // "Variante niños…" o "Niños: +1 punto" describen una variante; el ejercicio en sí no es de niños.
+    ninos: /(?<!variante (?:de |para )?)\bninos\b(?!:)/.test(n),
     adaptado: /\badaptado\b/.test(n),
     muyIniciacion: /\bmuy iniciacion\b/.test(n),
     muyAvanzado: /\bmuy avanzado\b/.test(n),

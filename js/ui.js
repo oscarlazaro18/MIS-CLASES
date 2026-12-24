@@ -37,3 +37,13 @@ export const dificultad = (n) =>
 export const pildoras = (opciones, activa, atributo) =>
   opciones.map(({ id, nombre, extra }) =>
     `<button class="pildora" data-${atributo}="${esc(id)}" aria-pressed="${id === activa}">${esc(nombre)}${extra === undefined ? '' : ` <span class="mono">${esc(extra)}</span>`}</button>`).join('');
+
+/** <option> de un select a partir de [{ id, nombre }]. */
+export const opciones = (lista, activa) =>
+  lista.map(({ id, nombre }) => `<option value="${esc(id)}"${String(id) === String(activa) ? ' selected' : ''}>${esc(nombre)}</option>`).join('');
+
+export const NIVELES = [
+  { id: 1, nombre: '●○○ Iniciación' },
+  { id: 2, nombre: '●●○ Intermedio' },
+  { id: 3, nombre: '●●● Avanzado' },
+];

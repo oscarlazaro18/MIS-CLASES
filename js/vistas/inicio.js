@@ -1,4 +1,5 @@
-import { getAjustes, getBase, getGrupos } from '../datos/repositorio.js';
+import { getAjustes, getBase, getGrupos, getSesiones } from '../datos/repositorio.js';
+import { DIAS, proximaFecha, resumenSemanas } from '../fechas.js';
 import { esc, fechaCorta, icono, titulo } from '../ui.js';
 
 const ACCESOS = [
@@ -23,18 +24,29 @@ function acceso([ico, nombre, texto, color, ruta, fase]) {
 
 const estadistica = (valor, texto) => `<div class="estadistica"><b>${esc(valor)}</b><span>${texto}</span></div>`;
 
+/** El grupo cuya clase sin preparar llega antes. */
+export function siguienteClase(grupos, sesiones) {
+  return grupos
+    .map((g) => ({ grupo: g, fecha: proximaFecha(g, sesiones.filter((s) => s.grupoId === g.id).map((s) => s.fecha)) }))
+    .sort((a, b) => (a.fecha + a.grupo.hora).localeCompare(b.fecha + b.grupo.hora))[0];
+}
+
 export async function inicio() {
-  const [grupos, ajustes, base] = await Promise.all([getGrupos(), getAjustes(), getBase()]);
+  const [grupos, ajustes, base, sesiones] = await Promise.all([getGrupos(), getAjustes(), getBase(), getSesiones()]);
+  const proxima = siguienteClase(grupos, sesiones);
   const total = base.pestanas.reduce((n, p) => n + p.ejercicios.length, 0);
   return `
     ${titulo(ajustes.nombre ? `¡Hola, ${ajustes.nombre}!` : '¡Hola!', 'Prepara tus clases de la semana.')}
     <section class="hero">
-      <div class="titulo"><h2>Tu próxima clase</h2><p>Aparecerá aquí cuando crees tus grupos.</p></div>
-      <a class="btn grande" href="#/grupos">Continuar</a>
+      <div class="titulo">${proxima
+    ? `<h2>${esc(proxima.grupo.nombre)}</h2><p>Próxima clase por preparar: ${DIAS[proxima.grupo.dia - 1].toLowerCase()} ${fechaCorta(proxima.fecha)}, ${esc(proxima.grupo.hora)}</p></div>
+      <a class="btn grande" href="#/grupo/${esc(proxima.grupo.id)}">Continuar</a>`
+    : `<h2>Tu próxima clase</h2><p>Aparecerá aquí cuando crees tus grupos.</p></div>
+      <a class="btn grande" href="#/editar-grupo/nuevo">Crear un grupo</a>`}
     </section>
     <section class="estadisticas" aria-label="Datos">
       ${estadistica(grupos.length, 'grupos activos')}
-      ${estadistica(0 /* se calcula en 1f */, 'clases esta semana')}
+      ${estadistica(resumenSemanas(grupos, sesiones).clases, 'clases esta semana')}
       ${estadistica(total, 'ejercicios en la base')}
       ${estadistica(fechaCorta(base.actualizado).replace(/\/\d\d(\d\d)$/, '/$1'), 'base actualizada')}
     </section>
