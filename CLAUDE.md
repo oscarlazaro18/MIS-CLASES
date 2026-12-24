@@ -2,7 +2,7 @@
 
 Web para que un entrenador de pádel prepare sus clases: lee una base de ejercicios, organiza grupos por día y hora, genera clases sin repetir ejercicios y guarda el historial. Se usa sobre todo en el móvil, en pista.
 
-## Estado: Fases 1 y 2 hechas. Fase 3 encendida (proyecto Firebase en `nube-config.js`), falta probarla en los aparatos reales. Diseño "Pista" aplicado. Siguiente: ajustar el generador con la base definitiva
+## Estado: Fases 1 y 2 hechas. Fase 3 encendida (proyecto Firebase en `nube-config.js`), entrada con Google y dominio ya activados. FALTA en la consola: 1) crear Firestore (Standard, `(default)`, `eur3`, modo producción), 2) pegar `firebase/firestore.rules` con el correo, 3) entrar y probar en los tres aparatos. Diseño "Pista" aplicado. Siguiente: ajustar el generador con la base definitiva
 - Fase 1 (local): 1a datos · 1b estilos · 1c grupos y días · 1d objetivo semanal · 1e generador · 1f historial, exportar y copia JSON · 1g móvil y GitHub Pages
 - Fase 2: alumnos sin nombre (nivel, niño/adulto), asistencia y niveles mezclados
 - Fase 3: nube y cuentas (Firebase o Supabase) · Fase 4: otros entrenadores
