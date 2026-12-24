@@ -36,3 +36,11 @@ export function resumenSemanas(grupos, sesiones, hoyTexto = hoy()) {
   for (let s = semanas.has(lunes) ? lunes : sumarDias(lunes, -7); semanas.has(s); s = sumarDias(s, -7)) racha++;
   return { clases: deEsta.length, hechas: new Set(deEsta.map((s) => s.grupoId).filter((id) => activos.has(id))).size, total: grupos.length, racha };
 }
+
+/** Primer día del periodo que contiene la fecha. La temporada empieza el 1 de septiembre. */
+export function inicioPeriodo(periodo, t = hoy()) {
+  if (periodo === 'semana') return lunesDe(t);
+  if (periodo === 'mes') return `${t.slice(0, 7)}-01`;
+  const anio = Number(t.slice(0, 4));
+  return `${t.slice(5, 7) >= '09' ? anio : anio - 1}-09-01`;
+}

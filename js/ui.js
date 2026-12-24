@@ -47,3 +47,51 @@ export const NIVELES = [
   { id: 2, nombre: '●●○ Intermedio' },
   { id: 3, nombre: '●●● Avanzado' },
 ];
+
+export const filaSesion = (s, nombre = '') => `
+  <a class="franja sesion" href="#/sesion/${esc(s.id)}"><span class="hora">${esc(fechaCorta(s.fecha).slice(0, 5))}<small>${esc(s.fecha.slice(0, 4))}</small></span>
+    <span class="titulo">${nombre ? `<b>${esc(nombre)}</b>` : ''}<span${nombre ? ' class="mute"' : ''}>${esc(s.objetivo || 'Sin objetivo')}</span></span></a>`;
+
+let reloj;
+/** Mensaje breve abajo de la pantalla. */
+export function avisar(texto) {
+  const caja = document.getElementById('mensaje');
+  caja.textContent = texto;
+  caja.classList.add('visible');
+  clearTimeout(reloj);
+  reloj = setTimeout(() => caja.classList.remove('visible'), 2500);
+}
+
+export async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); } catch {
+    // Navegadores sin permiso de portapapeles
+    const t = document.createElement('textarea');
+    t.value = texto;
+    t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(t);
+    t.select();
+    const hecho = document.execCommand('copy');
+    t.remove();
+    if (!hecho) throw new Error('No se ha podido copiar. Selecciona el texto y cópialo a mano.');
+  }
+  avisar('Copiado');
+}
+
+export function descargar(nombre, contenido, tipo = 'text/plain') {
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(new Blob([contenido], { type: `${tipo};charset=utf-8` }));
+  enlace.download = nombre;
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);
+}
+
+/** Abre el diálogo de impresión, desde el que se guarda como PDF con ese nombre. */
+export function imprimir(nombre) {
+  const antes = document.title;
+  document.title = nombre;
+  addEventListener('afterprint', () => { document.title = antes; }, { once: true });
+  print();
+}
+
+/** Texto apto para nombre de archivo. */
+export const nombreArchivo = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();

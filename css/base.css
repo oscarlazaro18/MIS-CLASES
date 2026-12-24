@@ -108,6 +108,16 @@ a.acceso:hover { border-color: var(--acento); }
 .clase { margin: 0; white-space: pre-wrap; font: 15px/1.6 var(--letra); }
 summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
 
+.clase.grande { font-size: 18px; }
+#mensaje { position: fixed; left: 50%; bottom: 24px; z-index: 20; padding: 12px 20px; border: 1px solid var(--banda-borde); border-radius: var(--r-pildora); background: var(--banda); color: var(--banda-texto); opacity: 0; pointer-events: none; transform: translate(-50%, 20px); }
+#mensaje.visible { opacity: 1; transform: translate(-50%, 0); }
+@media print {
+  :root { color-scheme: light !important; }
+  body { background: none; }
+  .cabecera, .nav, .pie, #mensaje, #vista > :not(.imprimir) { display: none !important; }
+  .imprimir { border: 0; padding: 0; background: none; color: #000; }
+}
+
 @media (max-width: 859px) {
   .marca small, .dato.racha small, .usuario span:last-child, .dato.semana small { display: none; }
   .usuario { padding: 0 5px; }

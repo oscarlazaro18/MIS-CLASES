@@ -113,13 +113,13 @@ vistaGenerar.clic = async ({ dataset }, id) => {
     if (!bloques.length) throw new Error('La clase está vacía.');
     const repetida = (await getSesiones(id)).some((s) => s.fecha === borrador.fecha);
     if (repetida && !confirm('Este grupo ya tiene una clase guardada ese día. ¿Guardar otra?')) return false;
-    await guardarSesion({
+    const sesion = await guardarSesion({
       grupoId: id, fecha: borrador.fecha, objetivo: borrador.objetivo,
       bloques: bloques.map(({ titulo: t, texto, ejercicioId, ejercicioIdTexto, pestana, fase, dificultad: d, golpes, material }) =>
         ({ titulo: t, texto, ejercicioId, ejercicioIdTexto, pestana, fase, dificultad: d, golpes, material })),
     });
     await borrarBorrador(id);
-    location.hash = `#/grupo/${id}`;
+    location.hash = `#/sesion/${sesion.id}`;
     return false;
   }
   const { bloques } = borrador;

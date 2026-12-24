@@ -1,6 +1,6 @@
 import { getAjustes, getBase, getGrupos, getSesiones } from '../datos/repositorio.js';
-import { DIAS, proximaFecha, resumenSemanas } from '../fechas.js';
-import { esc, fechaCorta, icono, titulo } from '../ui.js';
+import { DIAS, hoy, proximaFecha, resumenSemanas, sumarDias } from '../fechas.js';
+import { esc, fechaCorta, filaSesion, icono, titulo } from '../ui.js';
 
 const ACCESOS = [
   ['grupos', 'Grupos', 'Tus grupos por día y hora', 'ambar', '#/grupos'],
@@ -24,6 +24,10 @@ function acceso([ico, nombre, texto, color, ruta, fase]) {
 
 const estadistica = (valor, texto) => `<div class="estadistica"><b>${esc(valor)}</b><span>${texto}</span></div>`;
 
+/** Aviso si hay clases guardadas y la última copia de seguridad tiene más de 30 días. */
+const recordatorio = ({ ultimaCopia }, sesiones) => (sesiones.length && !(ultimaCopia >= sumarDias(hoy(), -30))
+  ? '<p class="aviso">Tienes clases guardadas sin una copia de seguridad reciente. <a href="#/ajustes">Hacerla ahora</a></p>' : '');
+
 /** El grupo cuya clase sin preparar llega antes. */
 export function siguienteClase(grupos, sesiones) {
   return grupos
@@ -33,10 +37,13 @@ export function siguienteClase(grupos, sesiones) {
 
 export async function inicio() {
   const [grupos, ajustes, base, sesiones] = await Promise.all([getGrupos(), getAjustes(), getBase(), getSesiones()]);
+  const deHoy = sesiones.filter((s) => s.fecha === hoy() && grupos.some((g) => g.id === s.grupoId));
   const proxima = siguienteClase(grupos, sesiones);
   const total = base.pestanas.reduce((n, p) => n + p.ejercicios.length, 0);
   return `
     ${titulo(ajustes.nombre ? `¡Hola, ${ajustes.nombre}!` : '¡Hola!', 'Prepara tus clases de la semana.')}
+    ${recordatorio(ajustes, sesiones)}
+    ${deHoy.length ? `<section class="lista"><h2>Clases de hoy</h2>${deHoy.map((s) => filaSesion(s, grupos.find((g) => g.id === s.grupoId).nombre)).join('')}</section>` : ''}
     <section class="hero">
       <div class="titulo">${proxima
     ? `<h2>${esc(proxima.grupo.nombre)}</h2><p>Próxima clase por preparar: ${DIAS[proxima.grupo.dia - 1].toLowerCase()} ${fechaCorta(proxima.fecha)}, ${esc(proxima.grupo.hora)}</p></div>

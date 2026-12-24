@@ -1,6 +1,7 @@
 // ÚNICA puerta de acceso a los datos. Las vistas no usan fetch ni localStorage directamente.
 // Todo es asíncrono para poder cambiarlo por la nube (Fase 3) sin tocar el resto de la app.
 import { leer, escribir } from './almacen.js';
+import { validarCopia, VERSION } from './copia.js';
 import { leerPestana } from './ejercicios.js';
 
 // ---------- Ejercicios (solo lectura, desde /data) ----------
@@ -61,6 +62,7 @@ export async function getSesiones(grupoId) {
     .filter((s) => !grupoId || s.grupoId === grupoId)
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
+export async function getSesion(id) { return leer('sesiones', []).find((s) => s.id === id) ?? null; }
 export async function guardarSesion(sesion) { return guardarEn('sesiones', sesion); }
 export async function borrarSesion(id) {
   escribir('sesiones', leer('sesiones', []).filter((s) => s.id !== id));
@@ -90,4 +92,36 @@ export async function guardarAjustes(cambios) {
   const ajustes = { ...leer('ajustes', {}), ...cambios };
   escribir('ajustes', ajustes);
   return ajustes;
+}
+
+// ---------- Copia de seguridad ----------
+const VACIOS = { grupos: [], sesiones: [], objetivos: [], ajustes: {}, borradores: {} };
+const leerTodo = () => Object.fromEntries(Object.entries(VACIOS).map(([clave, vacio]) => [clave, leer(clave, vacio)]));
+const escribirTodo = (datos) => Object.keys(VACIOS).forEach((clave) => escribir(clave, datos[clave]));
+
+/** Texto JSON con todos los datos del usuario. */
+export async function exportarCopia(fecha) {
+  await guardarAjustes({ ultimaCopia: fecha });
+  return JSON.stringify({ app: 'clases-padel', version: VERSION, fecha, datos: leerTodo() }, null, 1);
+}
+
+/** Qué contiene una copia, sin importarla. Lanza un Error si no es válida. */
+export async function revisarCopia(json) {
+  const { grupos, sesiones, objetivos } = validarCopia(json);
+  return { grupos: grupos.length, sesiones: sesiones.length, objetivos: objetivos.length };
+}
+
+/** Sustituye todos los datos por los de la copia. Guarda los anteriores para poder deshacerlo. */
+export async function importarCopia(json) {
+  const nuevos = validarCopia(json);
+  const antes = leerTodo();
+  escribir('antesDeImportar', antes);
+  try { escribirTodo(nuevos); } catch (error) { escribirTodo(antes); throw error; }
+}
+export async function hayImportacion() { return leer('antesDeImportar', null) !== null; }
+export async function deshacerImportacion() {
+  const antes = leer('antesDeImportar', null);
+  if (!antes) return;
+  escribirTodo(antes);
+  escribir('antesDeImportar', null);
 }

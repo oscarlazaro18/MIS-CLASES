@@ -2,7 +2,7 @@ import { getBase, getBorrador, getGrupo, getSesiones, guardarGrupo } from '../da
 import { DIAS, horaFin } from '../fechas.js';
 import { nombreTipo, origenDe, origenes } from '../plantillas.js';
 import { textoClase } from '../texto-clase.js';
-import { dificultad, esc, fechaCorta, titulo } from '../ui.js';
+import { copiar, descargar, dificultad, esc, fechaCorta, filaSesion, nombreArchivo, titulo } from '../ui.js';
 
 export async function vistaGrupo(id) {
   const [grupo, sesiones, base, borrador] = await Promise.all([getGrupo(id), getSesiones(id), getBase(), getBorrador(id)]);
@@ -22,14 +22,21 @@ export async function vistaGrupo(id) {
     <div class="fila"><a class="btn secundario" href="#/editar-grupo/${esc(id)}">Editar</a>
       <button class="btn secundario" data-accion="archivar">${grupo.archivado ? 'Desarchivar' : 'Archivar'}</button></div>
     <section class="tarjeta"><h3>Estructura de la clase</h3><ol style="margin:0;padding-left:22px">${grupo.estructura.map(bloque).join('')}</ol></section>
-    <section class="tarjeta"><h3>Historial</h3>${sesiones.length
-    ? sesiones.map((s) => `<details><summary>${fechaCorta(s.fecha)} · ${esc(s.objetivo || 'Sin objetivo')}</summary><p class="clase">${esc(textoClase(grupo, s))}</p></details>`).join('')
+    <section class="tarjeta"><h3>Historial (${sesiones.length})</h3>${sesiones.length
+    ? `<div class="lista">${sesiones.map((s) => filaSesion(s)).join('')}</div>
+      <div class="fila"><button class="btn secundario peq" data-accion="copiar">Copiar todo</button><button class="btn secundario peq" data-accion="descargar">Descargar .txt</button></div>`
     : '<p class="mute">Todavía no hay clases guardadas.</p>'}</section>`;
 }
 
 vistaGrupo.clic = async (boton, id) => {
-  if (boton.dataset.accion !== 'archivar') return;
+  const { accion } = boton.dataset;
   const grupo = await getGrupo(id);
+  if (accion === 'copiar' || accion === 'descargar') {
+    const texto = (await getSesiones(id)).map((s) => `${fechaCorta(s.fecha)}${s.objetivo ? ` · ${s.objetivo}` : ''}\n${textoClase(grupo, s)}`).join('\n\n');
+    if (accion === 'copiar') await copiar(texto);
+    else descargar(`historial-${nombreArchivo(grupo.nombre)}.txt`, texto);
+    return false;
+  }
   await guardarGrupo({ ...grupo, archivado: !grupo.archivado });
   location.hash = '#/grupos';
   return false;

@@ -2,19 +2,19 @@
 import { getAjustes, getGrupos, getSesiones } from './datos/repositorio.js';
 import { resumenSemanas } from './fechas.js';
 import { getTema, siguienteTema, TEMAS } from './tema.js';
-import { esc, icono, titulo } from './ui.js';
+import { esc, icono } from './ui.js';
 import { inicio } from './vistas/inicio.js';
 import { vistaGrupos } from './vistas/grupos.js';
 import { vistaGrupo } from './vistas/grupo.js';
 import { vistaEditarGrupo } from './vistas/editar-grupo.js';
 import { vistaGenerar } from './vistas/generar.js';
+import { vistaHistorial } from './vistas/historial.js';
+import { vistaSesion } from './vistas/sesion.js';
+import { vistaEditarSesion } from './vistas/editar-sesion.js';
 import { vistaObjetivo } from './vistas/objetivo.js';
 import { vistaBase } from './vistas/base.js';
 import { vistaAjustes } from './vistas/ajustes.js';
 import { vistaEstilos } from './vistas/estilos.js';
-
-const pendiente = (nombre, paso) => async () =>
-  `${titulo(nombre)}<p class="aviso">Esta sección llegará en el paso ${paso}.</p>`;
 
 // Una vista es una función async (parametro) => HTML, donde el parámetro es lo que va tras la ruta: #/grupo/ID.
 // Puede tener .entrar(), al llegar a la sección (para empezar de cero), .clic(boton, parametro), que repinta salvo que devuelva false,
@@ -26,12 +26,14 @@ const VISTAS = {
   'editar-grupo': vistaEditarGrupo,
   generar: vistaGenerar,
   objetivo: vistaObjetivo,
-  historial: pendiente('Historial', '1f'),
+  historial: vistaHistorial,
+  sesion: vistaSesion,
+  'editar-sesion': vistaEditarSesion,
   base: vistaBase,
   ajustes: vistaAjustes,
   estilos: vistaEstilos,
 };
-const PADRE = { grupo: 'grupos', 'editar-grupo': 'grupos', generar: 'grupos', estilos: 'ajustes' }; // pestaña del menú que se marca
+const PADRE = { grupo: 'grupos', 'editar-grupo': 'grupos', generar: 'grupos', sesion: 'historial', 'editar-sesion': 'historial', estilos: 'ajustes' }; // pestaña del menú que se marca
 const MENU = [['inicio', 'Inicio'], ['grupos', 'Grupos'], ['objetivo', 'Objetivo semanal'], ['historial', 'Historial'], ['base', 'Base de datos'], ['ajustes', 'Ajustes']];
 
 const $ = (id) => document.getElementById(id);
