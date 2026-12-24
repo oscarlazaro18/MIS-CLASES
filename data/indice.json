@@ -1,0 +1,10 @@
+{
+  "actualizado": "2026-12-24",
+  "pestanas": [
+    { "id": "calentamiento", "nombre": "Calentamiento", "archivo": "calentamiento.csv", "prefijo": "CAL" },
+    { "id": "controles", "nombre": "Controles", "archivo": "controles.csv", "prefijo": "CON" },
+    { "id": "carros", "nombre": "Carros", "archivo": "carros.csv", "prefijo": "CAR" },
+    { "id": "situaciones", "nombre": "Situaciones de juego", "archivo": "situaciones.csv", "prefijo": "SIT" },
+    { "id": "juegos", "nombre": "Juegos", "archivo": "juegos.csv", "prefijo": "JUE" }
+  ]
+}
