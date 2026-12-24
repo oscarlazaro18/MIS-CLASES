@@ -1,4 +1,5 @@
 import { getBase, getBorrador, getGrupo, getSesiones, guardarGrupo } from '../datos/repositorio.js';
+import { nombrePlaza, plazasDe, resumenAsistencia } from '../alumnos.js';
 import { DIAS, horaFin } from '../fechas.js';
 import { nombreTipo, origenDe, origenes } from '../plantillas.js';
 import { textoClase } from '../texto-clase.js';
@@ -13,6 +14,11 @@ export async function vistaGrupo(id) {
     return `<li>${esc([b.titulo, b.pestanas.length ? '' : b.texto].filter(Boolean).join(': '))}${
       b.pestanas.length ? ` <span class="mute">(de ${esc(origen)}${b.clave ? `: ${esc(b.clave)}` : ''})</span>` : ''}</li>`;
   };
+  const asistencia = resumenAsistencia(sesiones);
+  const plaza = (p) => {
+    const a = asistencia.get(p.n);
+    return `<li>${nombrePlaza(p)} ${dificultad(p.nivel)}${p.nino ? ' · niño' : ''}${a ? ` <span class="mute">· ha venido ${a.vino} de ${a.total}</span>` : ''}</li>`;
+  };
   return `
     <a href="#/grupos">← Grupos</a>
     ${titulo(grupo.nombre, `${DIAS[grupo.dia - 1]}, ${grupo.hora} – ${horaFin(grupo)}`)}
@@ -21,6 +27,7 @@ export async function vistaGrupo(id) {
     <a class="btn grande" href="#/generar/${esc(id)}">${borrador ? 'Continuar el borrador' : 'Generar clase'}</a>
     <div class="fila"><a class="btn secundario" href="#/editar-grupo/${esc(id)}">Editar</a>
       <button class="btn secundario" data-accion="archivar">${grupo.archivado ? 'Desarchivar' : 'Archivar'}</button></div>
+    ${plazasDe(grupo).length ? `<section class="tarjeta"><h3>Alumnos</h3><ul class="lista">${plazasDe(grupo).map(plaza).join('')}</ul></section>` : ''}
     <section class="tarjeta"><h3>Estructura de la clase</h3><ol style="margin:0;padding-left:22px">${grupo.estructura.map(bloque).join('')}</ol></section>
     <section class="tarjeta"><h3>Historial (${sesiones.length})</h3>${sesiones.length
     ? `<div class="lista">${sesiones.map((s) => filaSesion(s)).join('')}</div>

@@ -12,10 +12,11 @@ const cada = (lista, vale) => {
   return lista;
 };
 
+const plazasValen = (p = []) => Array.isArray(p) && p.every((x) => objeto(x) && Number.isInteger(x.n) && [1, 2, 3].includes(x.nivel));
 const grupoVale = (g) => texto(g.id) && texto(g.nombre) && texto(g.tipo) && g.dia >= 1 && g.dia <= 7 && [1, 2, 3].includes(g.nivel)
   && /^\d\d:\d\d$/.test(g.hora) && g.duracion > 0 && Array.isArray(g.estructura) && g.estructura.every((b) => objeto(b) && Array.isArray(b.pestanas))
-  && (g.plazas === undefined || Array.isArray(g.plazas));
-const claseVale = (s) => esFecha(s.fecha) && Array.isArray(s.bloques) && s.bloques.every((b) => objeto(b) && texto(b.texto) && texto(b.titulo));
+  && plazasValen(g.plazas);
+const claseVale = (s) => esFecha(s.fecha) && plazasValen(s.asistencia) && Array.isArray(s.bloques) && s.bloques.every((b) => objeto(b) && texto(b.texto) && texto(b.titulo));
 
 export function validarCopia(json) {
   let copia;

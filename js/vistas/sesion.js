@@ -1,4 +1,5 @@
 import { borrarSesion, getGrupo, getSesion } from '../datos/repositorio.js';
+import { presentes } from '../alumnos.js';
 import { textoClase } from '../texto-clase.js';
 import { avisar, copiar, esc, fechaCorta, imprimir, nombreArchivo, titulo } from '../ui.js';
 
@@ -12,6 +13,7 @@ export async function vistaSesion(id) {
     <a href="#/grupo/${esc(sesion.grupoId)}">← ${esc(grupo.nombre)}</a>
     ${titulo(`Clase del ${fechaCorta(sesion.fecha)}`, `${grupo.nombre} · ${sesion.objetivo || 'Sin objetivo'}`)}
     <section class="tarjeta imprimir"><p class="clase grande">${esc(textoClase(grupo, sesion))}</p></section>
+    ${sesion.asistencia?.length ? `<p class="mute">Asistencia: ${presentes(sesion.asistencia).length} de ${sesion.asistencia.length}. Si al final cambia, corrígela en Editar.</p>` : ''}
     <button class="btn grande" data-accion="copiar">Copiar texto</button>
     <div class="fila"><button class="btn secundario" data-accion="pdf">PDF / Imprimir</button>
       <a class="btn secundario" href="#/editar-sesion/${esc(id)}">Editar</a>

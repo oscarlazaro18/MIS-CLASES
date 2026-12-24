@@ -1,7 +1,7 @@
 // Edición de una clase guardada. Los cambios solo se guardan al pulsar "Guardar cambios".
 import { getSesion, guardarSesion } from '../datos/repositorio.js';
 import { esFecha } from '../fechas.js';
-import { esc, titulo } from '../ui.js';
+import { esc, pildorasAsistencia, titulo } from '../ui.js';
 
 let edicion = null;
 
@@ -18,7 +18,8 @@ export async function vistaEditarSesion(id) {
     ${titulo('Editar clase')}
     <section class="tarjeta">
       <label class="campo">Fecha<input type="date" name="fecha" value="${esc(edicion.fecha)}"></label>
-      <label class="campo">Objetivo<input name="objetivo" maxlength="120" value="${esc(edicion.objetivo)}"></label></section>
+      <label class="campo">Objetivo<input name="objetivo" maxlength="120" value="${esc(edicion.objetivo)}"></label>
+      ${edicion.asistencia?.length ? `<div class="campo">Alumnos que vinieron<div class="fila">${pildorasAsistencia(edicion.asistencia)}</div></div>` : ''}</section>
     <section class="lista">${edicion.bloques.map(editorBloque).join('')}
       <button class="btn secundario" data-accion="anadir">+ Añadir bloque</button></section>
     <button class="btn grande" data-accion="guardar">Guardar cambios</button>
@@ -33,6 +34,7 @@ vistaEditarSesion.cambio = ({ name, value, dataset }) => {
 };
 vistaEditarSesion.clic = async ({ dataset }, id) => {
   const { bloques } = edicion;
+  if (dataset.alumno) { const a = edicion.asistencia.find((x) => x.n === Number(dataset.alumno)); a.vino = !a.vino; return true; }
   if (dataset.subir) { const i = Number(dataset.subir); bloques.splice(i - 1, 0, ...bloques.splice(i, 1)); return true; }
   if (dataset.quitar) { bloques.splice(Number(dataset.quitar), 1); return true; }
   if (dataset.accion === 'anadir') { bloques.push({ titulo: '', texto: '' }); return true; }

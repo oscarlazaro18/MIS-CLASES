@@ -11,7 +11,7 @@ const ACCESOS = [
   ['resumen', 'Resumen', 'Semana, mes y temporada', 'rosa', '#/historial'],
   ['copia', 'Copia de seguridad', 'Exportar e importar', 'pizarra', '#/ajustes'],
   ['ajustes', 'Ajustes', 'Tema y nombre', 'carmesi', '#/ajustes'],
-  ['alumnos', 'Asistencia', 'Quién viene y su nivel', 'ambar', null, 'Fase 2'],
+  ['alumnos', 'Asistencia', 'Quién viene y su nivel', 'ambar', '#/grupos'],
   ['nube', 'Nube y cuenta', 'En todos tus dispositivos', 'morado', null, 'Fase 3'],
 ];
 

@@ -1,13 +1,14 @@
 // Generar la clase de un grupo. El borrador se conserva aunque se cierre la web, pero NO entra en el historial hasta guardarlo.
 import { borrarBorrador, getAjustes, getBase, getBorrador, getEjercicios, getGrupo, getObjetivos, getSesiones, guardarAjustes, guardarBorrador, guardarSesion } from '../datos/repositorio.js';
+import { nivelClase, nombrePlaza, porDebajo, presentes, todosVienen } from '../alumnos.js';
 import { esFecha, lunesDe, proximaFecha } from '../fechas.js';
 import { cambiarBloque, generarBloques, vecesSeguidas } from '../generador.js';
 import { explicar } from '../objetivos.js';
 import { origenes } from '../plantillas.js';
 import { textoClase } from '../texto-clase.js';
-import { dificultad, esc, etiquetaFase, fechaCorta, opciones, titulo } from '../ui.js';
+import { dificultad, esc, etiquetaFase, fechaCorta, opciones, pildorasAsistencia, titulo } from '../ui.js';
 
-let datos = null; // { fecha, objetivo, propio } del formulario; propio = objetivo cambiado a mano
+let datos = null; // { fecha, objetivo, propio, asistencia } del formulario; propio = objetivo cambiado a mano
 
 const objetivoDe = async (fecha) =>
   (esFecha(fecha) ? (await getObjetivos()).find((o) => o.semana === lunesDe(fecha))?.texto : '') ?? '';
@@ -15,7 +16,8 @@ const objetivoDe = async (fecha) =>
 async function contexto(grupo, borrador) {
   const [sesiones, ejercicios, ajustes] = await Promise.all([getSesiones(grupo.id), getEjercicios(), getAjustes()]);
   return {
-    grupo, ejercicios, objetivo: borrador.objetivo, incluirDudosos: Boolean(ajustes.incluirDudosos),
+    // La clase se prepara para el nivel más común entre los que vienen.
+    grupo: { ...grupo, nivel: borrador.nivel ?? grupo.nivel }, ejercicios, objetivo: borrador.objetivo, incluirDudosos: Boolean(ajustes.incluirDudosos),
     sesiones: sesiones.filter((s) => s.fecha <= borrador.fecha),
     semilla: `${grupo.id}|${borrador.fecha}|${borrador.objetivo}|${borrador.vuelta}`,
   };
@@ -36,13 +38,20 @@ function editorBloque(b, i) {
       <button class="btn peligro peq" data-quitar="${i}">Quitar</button></div></div>`;
 }
 
+function avisoNiveles(asistencia, nivel) {
+  const bajos = porDebajo(asistencia, nivel);
+  if (!bajos.length) return '';
+  return `<p class="aviso">${bajos.map((a) => `${nombrePlaza(a)} (${dificultad(a.nivel)})`).join(', ')} ${bajos.length === 1 ? 'está' : 'están'} por debajo del nivel de la clase: prepara una versión más fácil.</p>`;
+}
+
 export async function vistaGenerar(id) {
   const [grupo, borrador, ajustes, base, sesiones] = await Promise.all([getGrupo(id), getBorrador(id), getAjustes(), getBase(), getSesiones(id)]);
   if (!grupo) return `${titulo('Grupo no encontrado')}<a href="#/grupos">Volver a Grupos</a>`;
   if (!datos) {
     const fecha = borrador?.fecha ?? proximaFecha(grupo, sesiones.map((s) => s.fecha));
-    datos = { fecha, objetivo: borrador?.objetivo ?? await objetivoDe(fecha), propio: Boolean(borrador) };
+    datos = { fecha, objetivo: borrador?.objetivo ?? await objetivoDe(fecha), propio: Boolean(borrador), asistencia: borrador?.asistencia ?? todosVienen(grupo) };
   }
+  const nivel = nivelClase(grupo, datos.asistencia);
   const seguidas = borrador ? vecesSeguidas(borrador.objetivo, sesiones.filter((s) => s.fecha <= borrador.fecha)) : 0;
   return `
     <a href="#/grupo/${esc(id)}">← ${esc(grupo.nombre)}</a>
@@ -51,6 +60,10 @@ export async function vistaGenerar(id) {
       <label class="campo">Fecha<input type="date" name="fecha" value="${esc(datos.fecha)}"></label>
       <label class="campo">Objetivo (por defecto, el de la semana)<input name="objetivo" maxlength="120" value="${esc(datos.objetivo)}" placeholder="Volea, defensa…"></label>
       <p class="mute">${esc(explicar(datos.objetivo))}</p>
+      ${datos.asistencia.length ? `<div class="campo">Alumnos que vienen (${presentes(datos.asistencia).length} de ${datos.asistencia.length})<div class="fila">${pildorasAsistencia(datos.asistencia)}</div></div>` : ''}
+      <p>Nivel de la clase: ${dificultad(nivel)}</p>
+      ${avisoNiveles(datos.asistencia, nivel)}
+      ${borrador && nivel !== (borrador.nivel ?? grupo.nivel) ? `<p class="aviso">Este borrador se hizo para nivel ${dificultad(borrador.nivel ?? grupo.nivel)}. Vuelve a generarlo para adaptarlo a quien viene.</p>` : ''}
       <label class="opcion"><input type="checkbox" name="dudosos" ${ajustes.incluirDudosos ? 'checked' : ''}> Incluir ejercicios dudosos (?)</label>
       <button class="btn ${borrador ? 'secundario' : 'grande'}" data-accion="generar">${borrador ? 'Volver a generar entera' : 'Generar clase'}</button>
     </section>
@@ -94,10 +107,17 @@ vistaGenerar.cambio = async ({ name, value, checked, dataset }, id) => {
 
 vistaGenerar.clic = async ({ dataset }, id) => {
   const [grupo, borrador] = await Promise.all([getGrupo(id), getBorrador(id)]);
+  if (dataset.alumno) {
+    const plaza = datos.asistencia.find((a) => a.n === Number(dataset.alumno));
+    plaza.vino = !plaza.vino;
+    if (borrador) await guardarBorrador(id, { ...borrador, asistencia: datos.asistencia });
+    return true;
+  }
   if (dataset.accion === 'generar') {
+    if (datos.asistencia.length && !presentes(datos.asistencia).length) throw new Error('Marca al menos un alumno que venga.');
     if (!esFecha(datos.fecha)) throw new Error('Elige la fecha de la clase.');
     if (borrador && !confirm('Se sustituirá el borrador actual, incluidos tus cambios. ¿Seguir?')) return false;
-    const nuevo = { fecha: datos.fecha, objetivo: datos.objetivo, vuelta: (borrador?.vuelta ?? 0) + 1 };
+    const nuevo = { fecha: datos.fecha, objetivo: datos.objetivo, vuelta: (borrador?.vuelta ?? 0) + 1, asistencia: datos.asistencia, nivel: nivelClase(grupo, datos.asistencia) };
     nuevo.bloques = generarBloques(await contexto(grupo, nuevo));
     await guardarBorrador(id, nuevo);
     return true;
@@ -114,7 +134,7 @@ vistaGenerar.clic = async ({ dataset }, id) => {
     const repetida = (await getSesiones(id)).some((s) => s.fecha === borrador.fecha);
     if (repetida && !confirm('Este grupo ya tiene una clase guardada ese día. ¿Guardar otra?')) return false;
     const sesion = await guardarSesion({
-      grupoId: id, fecha: borrador.fecha, objetivo: borrador.objetivo,
+      grupoId: id, fecha: borrador.fecha, objetivo: borrador.objetivo, nivel: borrador.nivel ?? grupo.nivel, asistencia: borrador.asistencia ?? [],
       bloques: bloques.map(({ titulo: t, texto, ejercicioId, ejercicioIdTexto, pestana, fase, dificultad: d, golpes, material }) =>
         ({ titulo: t, texto, ejercicioId, ejercicioIdTexto, pestana, fase, dificultad: d, golpes, material })),
     });

@@ -105,6 +105,10 @@ a.acceso:hover { border-color: var(--acento); }
 .btn.peq { min-height: 44px; padding: 0 14px; font-size: 14px; }
 .opcion { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .opcion input { width: 22px; height: 22px; flex: none; accent-color: var(--azul); }
+.plaza { display: grid; grid-template-columns: minmax(0, 1fr) 76px 94px 44px; gap: 8px; align-items: center; }
+.plaza select { min-height: 44px; padding: 0 8px; border: 1px solid var(--borde); border-radius: var(--r-boton); background: var(--fondo); font-size: 16px; }
+.plaza span { font-size: 14px; white-space: nowrap; }
+.plaza .btn { padding: 0; }
 .clase { margin: 0; white-space: pre-wrap; font: 15px/1.6 var(--letra); }
 summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
 

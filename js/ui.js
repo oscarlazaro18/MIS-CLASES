@@ -48,6 +48,10 @@ export const NIVELES = [
   { id: 3, nombre: '●●● Avanzado' },
 ];
 
+/** Píldoras para marcar quién viene. */
+export const pildorasAsistencia = (asistencia) => asistencia.map((a) =>
+  `<button class="pildora" data-alumno="${a.n}" aria-pressed="${Boolean(a.vino)}" aria-label="Alumno ${a.n}, nivel ${a.nivel} de 3">${a.n} · ${'●'.repeat(a.nivel)}${'○'.repeat(3 - a.nivel)}${a.nino ? ' · niño' : ''}</button>`).join('');
+
 export const filaSesion = (s, nombre = '') => `
   <a class="franja sesion" href="#/sesion/${esc(s.id)}"><span class="hora">${esc(fechaCorta(s.fecha).slice(0, 5))}<small>${esc(s.fecha.slice(0, 4))}</small></span>
     <span class="titulo">${nombre ? `<b>${esc(nombre)}</b>` : ''}<span${nombre ? ' class="mute"' : ''}>${esc(s.objetivo || 'Sin objetivo')}</span></span></a>`;

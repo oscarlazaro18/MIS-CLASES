@@ -1,12 +1,13 @@
 // Formulario de grupo. `edicion` guarda lo escrito mientras se repinta; solo se guarda de verdad al pulsar "Guardar".
 import { getBase, getGrupo, guardarGrupo } from '../datos/repositorio.js';
+import { nivelComun, nuevaPlaza, plazasDe } from '../alumnos.js';
 import { DIAS } from '../fechas.js';
 import { bloquesDe, origenDe, origenes, PLANTILLAS, TIPOS } from '../plantillas.js';
-import { esc, NIVELES, opciones, titulo } from '../ui.js';
+import { dificultad, esc, NIVELES, opciones, titulo } from '../ui.js';
 
 let edicion = null;
 
-const NUEVO = () => ({ nombre: '', dia: 1, hora: '17:00', duracion: 60, tipo: 'adultos', nivel: 1, estructura: bloquesDe('adultos'), notas: '', archivado: false });
+const NUEVO = () => ({ nombre: '', dia: 1, hora: '17:00', duracion: 60, tipo: 'adultos', nivel: 1, estructura: bloquesDe('adultos'), notas: '', plazas: [], nivelAuto: true, archivado: false });
 
 function editorBloque(b, i, lista) {
   const campo = (nombre, etiqueta, valor, pista = '') =>
@@ -20,13 +21,20 @@ function editorBloque(b, i, lista) {
       <button class="btn peligro peq" data-quitar="${i}">Quitar</button></div></div>`;
 }
 
+const editorPlaza = (p, i) => `<div class="plaza"><span>Alumno ${p.n}</span>
+  <select name="plazaNivel" data-plaza="${i}" aria-label="Nivel del alumno ${p.n}">${opciones(NIVELES.map((n) => ({ ...n, nombre: n.nombre.slice(0, 3) })), p.nivel)}</select>
+  <select name="plazaEdad" data-plaza="${i}" aria-label="Edad del alumno ${p.n}">${opciones([{ id: '', nombre: 'Adulto' }, { id: 'nino', nombre: 'Niño' }], p.nino ? 'nino' : '')}</select>
+  <button class="btn peligro peq" data-borrar-plaza="${i}" aria-label="Quitar alumno ${p.n}">✕</button></div>`;
+
 export async function vistaEditarGrupo(id) {
   if (edicion?.ruta !== id) {
     const grupo = id === 'nuevo' ? NUEVO() : await getGrupo(id);
     if (!grupo) return `${titulo('Grupo no encontrado')}<a href="#/grupos">Volver a Grupos</a>`;
-    edicion = { ruta: id, grupo: structuredClone(grupo) };
+    edicion = { ruta: id, grupo: { ...structuredClone(grupo), plazas: structuredClone(plazasDe(grupo)) } };
   }
   const g = edicion.grupo;
+  const auto = g.nivelAuto && g.plazas.length;
+  if (auto) g.nivel = nivelComun(g.plazas);
   const lista = origenes((await getBase()).pestanas);
   return `
     ${titulo(id === 'nuevo' ? 'Nuevo grupo' : 'Editar grupo')}
@@ -35,10 +43,15 @@ export async function vistaEditarGrupo(id) {
       <label class="campo">Día<select name="dia">${opciones(DIAS.map((nombre, i) => ({ id: i + 1, nombre })), g.dia)}</select></label>
       <label class="campo">Hora<input type="time" name="hora" value="${esc(g.hora)}"></label>
       <label class="campo">Duración (min)<input type="number" inputmode="numeric" name="duracion" min="15" max="300" step="5" value="${g.duracion}"></label>
-      <label class="campo">Nivel<select name="nivel">${opciones(NIVELES, g.nivel)}</select></label>
+      <label class="campo">Nivel<select name="nivel" ${auto ? 'disabled' : ''}>${opciones(NIVELES, g.nivel)}</select></label>
       <label class="campo todo">Tipo de grupo<select name="tipo">${opciones(TIPOS, g.tipo)}</select></label>
       <label class="campo todo">Notas (sin nombres de alumnos)<textarea name="notas">${esc(g.notas)}</textarea></label>
     </section>
+    <section class="tarjeta"><h3>Alumnos (${g.plazas.length})</h3>
+      <p class="mute">Opcional y sin nombres: solo nivel y si es niño o adulto. Sirve para marcar quién viene.</p>
+      ${g.plazas.map(editorPlaza).join('')}
+      <button class="btn secundario" data-accion="alumno">+ Añadir alumno</button>
+      ${g.plazas.length ? `<label class="opcion"><input type="checkbox" name="nivelAuto" ${g.nivelAuto ? 'checked' : ''}> <span>Calcular el nivel del grupo con los alumnos ${auto ? dificultad(g.nivel) : ''}</span></label>` : ''}</section>
     <section class="tarjeta"><h3>Estructura de la clase</h3>
       <label class="campo">Cargar plantilla<select name="plantilla"><option value="">Elegir…</option>${opciones(PLANTILLAS)}</select></label>
       ${g.estructura.map((b, i) => editorBloque(b, i, lista)).join('')}
@@ -48,8 +61,11 @@ export async function vistaEditarGrupo(id) {
 }
 
 vistaEditarGrupo.entrar = () => { edicion = null; };
-vistaEditarGrupo.cambio = ({ name, value, dataset }) => {
+vistaEditarGrupo.cambio = ({ name, value, checked, dataset }) => {
   const g = edicion.grupo;
+  if (name === 'nivelAuto') { g.nivelAuto = checked; return true; }
+  if (name === 'plazaNivel') { g.plazas[dataset.plaza].nivel = Number(value); return true; }
+  if (name === 'plazaEdad') { g.plazas[dataset.plaza].nino = value === 'nino'; return false; }
   if (dataset.bloque !== undefined) {
     const b = g.estructura[dataset.bloque];
     if (name !== 'origen') { b[name] = value.trim(); return false; }
@@ -75,6 +91,8 @@ vistaEditarGrupo.clic = async ({ dataset }, id) => {
   const g = edicion.grupo;
   if (dataset.subir) { const i = Number(dataset.subir); g.estructura.splice(i - 1, 0, ...g.estructura.splice(i, 1)); return true; }
   if (dataset.quitar) { g.estructura.splice(Number(dataset.quitar), 1); return true; }
+  if (dataset.accion === 'alumno') { g.plazas.push(nuevaPlaza(g.plazas, g.nivel, g.tipo === 'ninos')); return true; }
+  if (dataset.borrarPlaza) { g.plazas.splice(Number(dataset.borrarPlaza), 1); return true; }
   if (dataset.accion === 'anadir') { g.estructura.push({ titulo: '', pestanas: [], texto: '', clave: '' }); return true; }
   if (dataset.accion === 'cancelar') {
     edicion = null;
