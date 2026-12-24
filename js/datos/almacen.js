@@ -1,4 +1,4 @@
-// Lectura y escritura en localStorage. Solo lo usa repositorio.js.
+// Lectura y escritura en localStorage. Solo se usa dentro de js/datos.
 const PREFIJO = 'clasesPadel.';
 
 export function leer(clave, porDefecto) {

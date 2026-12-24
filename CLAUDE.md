@@ -2,7 +2,7 @@
 
 Web para que un entrenador de pádel prepare sus clases: lee una base de ejercicios, organiza grupos por día y hora, genera clases sin repetir ejercicios y guarda el historial. Se usa sobre todo en el móvil, en pista.
 
-## Estado: Fases 1 y 2 hechas. Diseño "Pista" aplicado. Siguiente: ajustar el generador con la base definitiva
+## Estado: Fases 1 y 2 hechas. Fase 3 programada, falta poner `CONFIG` de Firebase en `nube-config.js` y activar su consola. Diseño "Pista" aplicado. Siguiente: ajustar el generador con la base definitiva
 - Fase 1 (local): 1a datos · 1b estilos · 1c grupos y días · 1d objetivo semanal · 1e generador · 1f historial, exportar y copia JSON · 1g móvil y GitHub Pages
 - Fase 2: alumnos sin nombre (nivel, niño/adulto), asistencia y niveles mezclados
 - Fase 3: nube y cuentas (Firebase o Supabase) · Fase 4: otros entrenadores
@@ -13,7 +13,7 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 
 ## Estructura
 - `data/`: un CSV por pestaña + `indice.json` (lista de pestañas y fecha de la base)
-- `js/datos/`: `repositorio.js` (única puerta a los datos), `ejercicios.js` y `csv.js` (cargador), `almacen.js` (localStorage)
+- `js/datos/`: `repositorio.js` (única puerta a los datos), `ejercicios.js` y `csv.js` (cargador), `almacen.js` (localStorage), `sincronia.js` (marcas y mezcla), `nube.js` (Firebase)
 - `css/tema.css` (TODOS los colores) y `css/base.css` (componentes) · `fonts/` (Barlow y Barlow Condensed)
 - `js/app.js` (menú y rutas `#/…`), `js/vistas/` (una por sección), `js/ui.js` (piezas comunes), `js/tema.js`
 - `js/generador.js` (reglas), `js/objetivos.js` (texto → golpes y fases), `js/plantillas.js` (estructuras), `js/texto-clase.js` (formato final), `js/fechas.js`, `js/agenda.js` (qué clases tocan)
@@ -31,6 +31,7 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 - Nunca guardar nombres de alumnos. Generador sin IA ni APIs.
 - Estilo "Pista": azul de pista, líneas blancas y amarillo de pelota, esquinas rectas, sin tarjetas ni píldoras (`casillas`). Menú abajo en móvil y lateral desde 860 px. Temas Azul y Noche. NO debe parecerse a su web de mecanografía.
 - `#/pista/ID`: clase a pantalla completa; se tacha cada bloque y la pantalla no se apaga.
+- Nube: los datos viven en el aparato y Firebase los iguala; gana el cambio más reciente. Se guarda siempre con `guardarDatos`. SDK propio en `js/vendor/` (no editar). Reglas en `firebase/firestore.rules`; el correo autorizado solo en la consola. Preparado para añadir `clubes/{id}`.
 - Generador: primero filtros (`apto`), luego puntos (`puntuar`, `encaje`) y azar con semilla. Nunca sube del nivel del grupo. Chiquita y "muy avanzado", solo nivel ●●●. Si nada encaja, lo dice.
 - Borrador de clase separado del historial; solo "Guardar en el historial" crea la sesión.
 - Alumnos (`js/alumnos.js`): plazas `{ n, nivel, nino }` sin nombre. La clase va al nivel más común de los que vienen (empate: el bajo) y avisa si alguien está por debajo.

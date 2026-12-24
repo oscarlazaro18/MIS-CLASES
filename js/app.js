@@ -1,4 +1,5 @@
 // Arranque, menú y navegación por #/ruta.
+import { arrancarNube } from './datos/repositorio.js';
 import './tema.js';
 import { esc, icono } from './ui.js';
 import { inicio } from './vistas/inicio.js';
@@ -88,8 +89,17 @@ window.addEventListener('hashchange', async () => {
   $('principal').focus({ preventScroll: true });
 });
 
+// Han llegado cambios de otro aparato. No se repinta si se está escribiendo o editando: se perdería lo que hay a medias.
+const alLlegar = () => {
+  const escribiendo = $('vista').contains(document.activeElement) && document.activeElement.matches('input, textarea, select');
+  if (!escribiendo && !rutaActual().startsWith('editar-')) pintarVista();
+};
+document.addEventListener('datos-recibidos', alLlegar);
+document.addEventListener('nube', () => { if (['ajustes', 'inicio'].includes(rutaActual())) alLlegar(); });
+
 pintarMenu();
 pintarVista();
+arrancarNube();
 
 // Uso sin conexión, y pedir al navegador que no borre los datos por falta de espacio.
 navigator.serviceWorker?.register('sw.js').catch((error) => console.warn('Sin modo sin conexión', error));

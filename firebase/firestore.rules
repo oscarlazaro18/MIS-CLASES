@@ -1,0 +1,18 @@
+// Reglas de acceso. Se pegan en la consola de Firebase: Firestore > Reglas > Publicar.
+// Cambiar CORREO-AUTORIZADO por el correo de Google SOLO en la consola: este archivo es público.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autorizado() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['CORREO-AUTORIZADO'];
+    }
+    // Cada usuario, solo lo suyo. Un cambio más antiguo nunca pisa a uno más nuevo.
+    match /usuarios/{uid}/datos/{ficha} {
+      allow read: if autorizado() && request.auth.uid == uid;
+      allow create: if autorizado() && request.auth.uid == uid && request.resource.data.subido == request.time;
+      allow update: if autorizado() && request.auth.uid == uid && request.resource.data.subido == request.time
+        && request.resource.data.cambiado >= resource.data.cambiado;
+    }
+  }
+}

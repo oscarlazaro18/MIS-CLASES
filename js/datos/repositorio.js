@@ -1,8 +1,11 @@
 // ÚNICA puerta de acceso a los datos. Las vistas no usan fetch ni localStorage directamente.
-// Todo es asíncrono para poder cambiarlo por la nube (Fase 3) sin tocar el resto de la app.
+// Los datos están siempre en el aparato; si hay cuenta, nube.js los mantiene iguales en todos.
 import { leer, escribir } from './almacen.js';
 import { validarCopia, VERSION } from './copia.js';
 import { leerPestana } from './ejercicios.js';
+import { guardarDatos, leerDatos } from './sincronia.js';
+
+export { arrancarNube, entrar, estadoNube, estaVinculada, hayNube, prepararNube, salir } from './nube.js';
 
 // ---------- Ejercicios (solo lectura, desde /data) ----------
 let base = null;
@@ -40,72 +43,72 @@ export async function getEjercicios(pestanaId) {
 // ---------- Datos del usuario ----------
 /** Añade o sustituye (por id) un elemento de una colección y lo devuelve. */
 function guardarEn(coleccion, elemento) {
-  const lista = leer(coleccion, []);
+  const lista = leerDatos(coleccion);
   const nuevo = { ...elemento, id: elemento.id ?? crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}` };
   const i = lista.findIndex((e) => e.id === nuevo.id);
   if (i < 0) lista.push(nuevo); else lista[i] = nuevo;
-  escribir(coleccion, lista);
+  guardarDatos(coleccion, lista);
   return nuevo;
 }
 
 // Un grupo no se borra: se guarda con archivado: true.
 export async function getGrupos({ archivados = false } = {}) {
-  return leer('grupos', []).filter((g) => archivados || !g.archivado);
+  return leerDatos('grupos').filter((g) => archivados || !g.archivado);
 }
-export async function getGrupo(id) { return leer('grupos', []).find((g) => g.id === id) ?? null; }
+export async function getGrupo(id) { return leerDatos('grupos').find((g) => g.id === id) ?? null; }
 export async function guardarGrupo(grupo) { return guardarEn('grupos', grupo); }
 
 // Sesión: { id, grupoId, fecha, objetivo, bloques: [{ titulo, texto, ejercicioId, ejercicioIdTexto }] }
 // El texto es una copia: las clases guardadas no cambian aunque cambie la base.
 export async function getSesiones(grupoId) {
-  return leer('sesiones', [])
+  return leerDatos('sesiones')
     .filter((s) => !grupoId || s.grupoId === grupoId)
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
-export async function getSesion(id) { return leer('sesiones', []).find((s) => s.id === id) ?? null; }
+export async function getSesion(id) { return leerDatos('sesiones').find((s) => s.id === id) ?? null; }
 export async function guardarSesion(sesion) { return guardarEn('sesiones', sesion); }
 export async function borrarSesion(id) {
-  escribir('sesiones', leer('sesiones', []).filter((s) => s.id !== id));
+  guardarDatos('sesiones', leerDatos('sesiones').filter((s) => s.id !== id));
 }
 
 // Borrador de clase: uno por grupo, separado del historial. { fecha, objetivo, vuelta, bloques }
-export async function getBorradores() { return leer('borradores', {}); }
-export async function getBorrador(grupoId) { return leer('borradores', {})[grupoId] ?? null; }
+export async function getBorradores() { return leerDatos('borradores'); }
+export async function getBorrador(grupoId) { return leerDatos('borradores')[grupoId] ?? null; }
 export async function guardarBorrador(grupoId, borrador) {
-  escribir('borradores', { ...leer('borradores', {}), [grupoId]: borrador });
+  guardarDatos('borradores', { ...leerDatos('borradores'), [grupoId]: borrador });
 }
 export async function borrarBorrador(grupoId) {
-  const { [grupoId]: _, ...resto } = leer('borradores', {});
-  escribir('borradores', resto);
+  const { [grupoId]: _, ...resto } = leerDatos('borradores');
+  guardarDatos('borradores', resto);
 }
 
 // Bloques ya hechos de la clase abierta en pista. Solo se recuerda la última clase.
 export async function getHechos(sesionId) {
-  const p = leer('enPista', {});
+  const p = leerDatos('enPista');
   return p.sesionId === sesionId ? p.hechos : [];
 }
-export async function guardarHechos(sesionId, hechos) { escribir('enPista', { sesionId, hechos }); }
+export async function guardarHechos(sesionId, hechos) { guardarDatos('enPista', { sesionId, hechos }); }
 
 // Objetivo semanal: { id, semana, texto }. Uno por semana: el id es la fecha del lunes. Texto vacío = quitarlo.
 export async function getObjetivos() {
-  return leer('objetivos', []).sort((a, b) => b.semana.localeCompare(a.semana));
+  return leerDatos('objetivos').sort((a, b) => b.semana.localeCompare(a.semana));
 }
 export async function guardarObjetivo(semana, texto) {
   if (texto) return guardarEn('objetivos', { id: semana, semana, texto });
-  return escribir('objetivos', leer('objetivos', []).filter((o) => o.semana !== semana));
+  return guardarDatos('objetivos', leerDatos('objetivos').filter((o) => o.semana !== semana));
 }
 
-export async function getAjustes() { return leer('ajustes', {}); }
+export async function getAjustes() { return leerDatos('ajustes'); }
 export async function guardarAjustes(cambios) {
-  const ajustes = { ...leer('ajustes', {}), ...cambios };
-  escribir('ajustes', ajustes);
+  const ajustes = { ...leerDatos('ajustes'), ...cambios };
+  guardarDatos('ajustes', ajustes);
   return ajustes;
 }
 
 // ---------- Copia de seguridad ----------
-const VACIOS = { grupos: [], sesiones: [], objetivos: [], ajustes: {}, borradores: {} };
-const leerTodo = () => Object.fromEntries(Object.entries(VACIOS).map(([clave, vacio]) => [clave, leer(clave, vacio)]));
-const escribirTodo = (datos) => Object.keys(VACIOS).forEach((clave) => escribir(clave, datos[clave]));
+const EN_COPIA = ['grupos', 'sesiones', 'objetivos', 'ajustes', 'borradores'];
+const leerTodo = () => Object.fromEntries(EN_COPIA.map((clave) => [clave, leerDatos(clave)]));
+const escribirTodo = (datos) => EN_COPIA.forEach((clave) => guardarDatos(clave, datos[clave]));
 
 /** Texto JSON con todos los datos del usuario. */
 export async function exportarCopia(fecha) {
