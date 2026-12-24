@@ -2,7 +2,7 @@
 
 Web para que un entrenador de pádel prepare sus clases: lee una base de ejercicios, organiza grupos por día y hora, genera clases sin repetir ejercicios y guarda el historial. Se usa sobre todo en el móvil, en pista.
 
-## Estado: Fase 1. Hecho: 1a a 1e. Siguiente: 1f
+## Estado: Fases 1 y 2 hechas. Siguiente: replantear el diseño y ajustar el generador con la base definitiva
 - Fase 1 (local): 1a datos · 1b estilos · 1c grupos y días · 1d objetivo semanal · 1e generador · 1f historial, exportar y copia JSON · 1g móvil y GitHub Pages
 - Fase 2: alumnos sin nombre (nivel, niño/adulto), asistencia y niveles mezclados
 - Fase 3: nube y cuentas (Firebase o Supabase) · Fase 4: diseño final y otros entrenadores
@@ -32,5 +32,8 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 - Estilo: copia de la web de mecanografía en azul, cabecera siempre oscura. 2ª serie de gráficos en ámbar, tarjeta "Generar clase" en turquesa, racha cálida con llama. `#/estilos` es un muestrario temporal.
 - Generador: primero filtros (`apto`), luego puntos (`puntuar`, `encaje`) y azar con semilla. Nunca sube del nivel del grupo. Chiquita y "muy avanzado", solo nivel ●●●. Si nada encaja, lo dice.
 - Borrador de clase separado del historial; solo "Guardar en el historial" crea la sesión.
-- El historial de cada grupo ya se ve en su página; falta (1f) editar, borrar, copiar, PDF, sección Historial y copia JSON.
-- Pendiente: columna ID, hex del azul del club, repo público o privado (recordar que el CSV quedaría visible).
+- Alumnos (`js/alumnos.js`): plazas `{ n, nivel, nino }` sin nombre. La clase va al nivel más común de los que vienen (empate: el bajo) y avisa si alguien está por debajo.
+- Copia JSON (`js/datos/copia.js`): se valida entera antes de importar; importar sustituye todo y se puede deshacer.
+- `sw.js`: sin conexión, red primero. Archivo nuevo de la web = añadirlo a su lista (hay un test).
+- Publicada en GitHub Pages desde `main`: cada push se publica solo.
+- Pendiente: columna ID, hex del azul del club. El repo es público: no subir nada personal.

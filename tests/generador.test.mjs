@@ -55,6 +55,14 @@ test('adaptado prefiere lo suyo y los formatos Set no salen como situación', ()
   assert.equal(equipos[3].texto, 'Set: empezamos 15-0');
 });
 
+test('un bloque con palabra fija no se rellena con otra cosa', () => {
+  const sinSets = ejercicios.filter((e) => !e.texto.startsWith('Set'));
+  const c = ctx(grupo('equipos', 1), 'defensa', [], { ejercicios: sinSets });
+  const bloques = generarBloques(c);
+  assert.match(bloques[3].aviso, /"set"/);
+  assert.notEqual(cambiarBloque(bloques.with(3, { ...bloques[3], sinObjetivo: true }), 3, c).texto, '');
+});
+
 test('progresión: al repetir objetivo sube al nivel del grupo', () => {
   assert.equal(vecesSeguidas('volea', [sesion('Voleas y bandeja'), sesion('globo'), sesion('volea')]), 1);
   for (const semilla of ['a', 'b', 'c', 'd']) {

@@ -105,7 +105,7 @@ function puntuar(e, ctx, hilo) {
 /** Candidatos válidos para un bloque, de mejor a peor. */
 function candidatos(bloque, i, bloques, ctx) {
   const { grupo, sesiones, ejercicios, incluirDudosos, objetivo, semilla } = ctx;
-  const buscado = interpretar(bloque.clave || (bloque.sinObjetivo ? '' : objetivo));
+  const buscado = interpretar(bloque.sinObjetivo ? '' : bloque.clave || objetivo);
   const recientes = sesiones.slice(0, SESIONES_SIN_REPETIR).flatMap((s) => s.bloques);
   const otros = bloques.filter((_, j) => j !== i);
   const fijos = otros.filter((b) => !b.pestanas.length).map((b) => normalizar(b.texto)).filter(Boolean);
@@ -117,7 +117,8 @@ function candidatos(bloque, i, bloques, ctx) {
     .filter((e) => !fijos.includes(normalizar(e.texto.split(/[/(:,]/)[0])))
     .filter((e) => buscaFormato || e.pestana !== 'situaciones' || !/^(set|partido)\b/.test(normalizar(e.texto)))
     .map((e) => ({ e, encaja: encaje(e, buscado, grupo) }))
-    .filter((c) => c.encaja)
+    // Con palabra fija en el bloque ("set") no valen los generales de relleno.
+    .filter((c) => c.encaja && (c.encaja.puntos > 0 || !bloque.clave || bloque.sinObjetivo))
     .map((c) => ({ ...c, puntos: c.encaja.puntos + puntuar(c.e, ctx, hilo) + AZAR * azar(`${semilla}|${i}|${c.e.idTexto}`) }))
     .sort((a, b) => b.puntos - a.puntos);
 }
@@ -138,7 +139,7 @@ function rellenar(bloques, i, ctx) {
   const bloque = bloques[i];
   const lista = candidatos(bloque, i, bloques, ctx);
   if (lista.length) return poner(bloque, lista[0]);
-  const que = bloque.clave || (bloque.sinObjetivo ? '' : ctx.objetivo);
+  const que = bloque.sinObjetivo ? '' : bloque.clave || ctx.objetivo;
   return { ...bloque, ...VACIO, aviso: `No hay ningún ejercicio${que ? ` de "${que}"` : ''} para este nivel sin repetir los de las últimas clases.` };
 }
 

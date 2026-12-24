@@ -8,6 +8,7 @@ import { origenes } from '../plantillas.js';
 import { textoClase } from '../texto-clase.js';
 import { dificultad, esc, etiquetaFase, fechaCorta, opciones, pildorasAsistencia, titulo } from '../ui.js';
 
+let abierto = false; // el formulario se pliega al tener borrador, salvo que se esté tocando
 let datos = null; // { fecha, objetivo, propio, asistencia } del formulario; propio = objetivo cambiado a mano
 
 const objetivoDe = async (fecha) =>
@@ -26,15 +27,15 @@ async function contexto(grupo, borrador) {
 function editorBloque(b, i) {
   const deBase = b.pestanas.length > 0;
   return `<div class="bloque">
-    <label class="campo">Título<input name="titulo" data-bloque="${i}" value="${esc(b.titulo)}"></label>
-    <label class="campo">Ejercicio<textarea name="texto" data-bloque="${i}">${esc(b.texto)}</textarea></label>
+    <div class="campo"><input class="titulo-bloque" name="titulo" data-bloque="${i}" value="${esc(b.titulo)}" placeholder="Sin título" aria-label="Título del bloque ${i + 1}">
+      <textarea name="texto" data-bloque="${i}" rows="2" aria-label="Ejercicio del bloque ${i + 1}">${esc(b.texto)}</textarea></div>
     ${b.ejercicioId ? `<div class="fila">${dificultad(b.dificultad)}${etiquetaFase(b.fase)}<span class="mute">${esc(b.motivo)}</span></div>` : ''}
     ${b.notas ? `<p class="mute">Notas: ${esc(b.notas)}</p>` : ''}
     ${b.material.length ? `<p>Material: ${esc(b.material.join(', '))}</p>` : ''}
     ${b.aviso ? `<p class="aviso">${esc(b.aviso)}</p>` : ''}
     <div class="fila">${deBase ? `<button class="btn peq" data-cambiar="${i}">Cambiar</button>` : ''}
-      ${deBase && !b.ejercicioId && !b.sinObjetivo && !b.clave ? `<button class="btn secundario peq" data-libre="${i}">Buscar sin el objetivo</button>` : ''}
-      <button class="btn secundario peq" data-subir="${i}" ${i ? '' : 'disabled'}>↑ Subir</button>
+      ${deBase && !b.ejercicioId && !b.sinObjetivo ? `<button class="btn secundario peq" data-libre="${i}">Buscar sin filtro</button>` : ''}
+      <button class="btn secundario peq" data-subir="${i}" aria-label="Subir bloque" ${i ? '' : 'disabled'}>↑</button>
       <button class="btn peligro peq" data-quitar="${i}">Quitar</button></div></div>`;
 }
 
@@ -56,17 +57,17 @@ export async function vistaGenerar(id) {
   return `
     <a href="#/grupo/${esc(id)}">← ${esc(grupo.nombre)}</a>
     ${titulo(borrador ? 'Borrador de clase' : 'Generar clase', borrador ? `${grupo.nombre} · ${fechaCorta(borrador.fecha)} · sin guardar todavía` : grupo.nombre)}
-    <section class="tarjeta">
+    <details class="tarjeta" ${borrador && !abierto ? '' : 'open'}><summary>Fecha, objetivo y asistencia</summary>
       <label class="campo">Fecha<input type="date" name="fecha" value="${esc(datos.fecha)}"></label>
       <label class="campo">Objetivo (por defecto, el de la semana)<input name="objetivo" maxlength="120" value="${esc(datos.objetivo)}" placeholder="Volea, defensa…"></label>
       <p class="mute">${esc(explicar(datos.objetivo))}</p>
       ${datos.asistencia.length ? `<div class="campo">Alumnos que vienen (${presentes(datos.asistencia).length} de ${datos.asistencia.length})<div class="fila">${pildorasAsistencia(datos.asistencia)}</div></div>` : ''}
       <p>Nivel de la clase: ${dificultad(nivel)}</p>
-      ${avisoNiveles(datos.asistencia, nivel)}
-      ${borrador && nivel !== (borrador.nivel ?? grupo.nivel) ? `<p class="aviso">Este borrador se hizo para nivel ${dificultad(borrador.nivel ?? grupo.nivel)}. Vuelve a generarlo para adaptarlo a quien viene.</p>` : ''}
       <label class="opcion"><input type="checkbox" name="dudosos" ${ajustes.incluirDudosos ? 'checked' : ''}> Incluir ejercicios dudosos (?)</label>
       <button class="btn ${borrador ? 'secundario' : 'grande'}" data-accion="generar">${borrador ? 'Volver a generar entera' : 'Generar clase'}</button>
-    </section>
+    </details>
+    ${avisoNiveles(datos.asistencia, nivel)}
+    ${borrador && nivel !== (borrador.nivel ?? grupo.nivel) ? `<p class="aviso">Este borrador se hizo para nivel ${dificultad(borrador.nivel ?? grupo.nivel)}. Vuelve a generarlo para adaptarlo a quien viene.</p>` : ''}
     ${borrador ? `
     ${seguidas ? `<p class="aviso">Objetivo ya trabajado en ${seguidas === 1 ? 'la última clase' : `las ${seguidas} últimas clases`}: priorizo ejercicios del nivel del grupo antes que los más fáciles.</p>` : ''}
     <section class="lista">${borrador.bloques.map(editorBloque).join('')}
@@ -76,13 +77,14 @@ export async function vistaGenerar(id) {
     <button class="btn peligro" data-accion="descartar">Descartar borrador</button>` : ''}`;
 }
 
-vistaGenerar.entrar = () => { datos = null; };
+vistaGenerar.entrar = () => { datos = null; abierto = false; };
 
 vistaGenerar.cambio = async ({ name, value, checked, dataset }, id) => {
   if (name === 'dudosos') { await guardarAjustes({ incluirDudosos: checked }); return false; }
   if (name === 'objetivo') { datos.objetivo = value.trim(); datos.propio = true; return false; }
   const borrador = await getBorrador(id);
   if (name === 'fecha') {
+    abierto = true;
     datos.fecha = value;
     if (!datos.propio) datos.objetivo = await objetivoDe(value);
     if (borrador && esFecha(value)) await guardarBorrador(id, { ...borrador, fecha: value });
@@ -108,6 +110,7 @@ vistaGenerar.cambio = async ({ name, value, checked, dataset }, id) => {
 vistaGenerar.clic = async ({ dataset }, id) => {
   const [grupo, borrador] = await Promise.all([getGrupo(id), getBorrador(id)]);
   if (dataset.alumno) {
+    abierto = true;
     const plaza = datos.asistencia.find((a) => a.n === Number(dataset.alumno));
     plaza.vino = !plaza.vino;
     if (borrador) await guardarBorrador(id, { ...borrador, asistencia: datos.asistencia });
@@ -120,6 +123,7 @@ vistaGenerar.clic = async ({ dataset }, id) => {
     const nuevo = { fecha: datos.fecha, objetivo: datos.objetivo, vuelta: (borrador?.vuelta ?? 0) + 1, asistencia: datos.asistencia, nivel: nivelClase(grupo, datos.asistencia) };
     nuevo.bloques = generarBloques(await contexto(grupo, nuevo));
     await guardarBorrador(id, nuevo);
+    abierto = false;
     return true;
   }
   if (dataset.accion === 'descartar') {

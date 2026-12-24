@@ -108,3 +108,7 @@ window.addEventListener('hashchange', async () => {
 pintarCabecera();
 pintarMenu();
 pintarVista();
+
+// Uso sin conexión, y pedir al navegador que no borre los datos por falta de espacio.
+navigator.serviceWorker?.register('sw.js').catch((error) => console.warn('Sin modo sin conexión', error));
+navigator.storage?.persist?.();
