@@ -25,6 +25,9 @@ const FASES = {
 };
 const VACIAS = new Set(['para', 'desde', 'sobre', 'como', 'todo', 'toda', 'todos', 'golpe', 'golpes', 'trabajar', 'trabajo', 'semana', 'clase', 'juego']);
 
+/** Objetivos habituales, para elegirlos de un toque. */
+export const RAPIDOS = ['Derecha y revés de fondo', 'Salida de pared', 'Globo', 'Volea', 'Bandeja', 'Remate', 'Saque y resto', 'Bajada de pared', 'Ataque', 'Defensa', 'Contraataque'];
+
 /** Golpes que nombra un texto. Quita antes expresiones que engañan ("cuadro de saque", "sin pared"…). */
 export function golpesEn(texto) {
   const t = normalizar(texto)

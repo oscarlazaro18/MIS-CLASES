@@ -28,7 +28,7 @@ export async function vistaGrupo(id) {
     <div class="fila"><a class="btn secundario" href="#/editar-grupo/${esc(id)}">Editar</a>
       <button class="btn secundario" data-accion="archivar">${grupo.archivado ? 'Desarchivar' : 'Archivar'}</button></div>
     ${plazasDe(grupo).length ? `<section class="tarjeta"><h3>Alumnos</h3><ul class="lista">${plazasDe(grupo).map(plaza).join('')}</ul></section>` : ''}
-    <section class="tarjeta"><h3>Estructura de la clase</h3><ol style="margin:0;padding-left:22px">${grupo.estructura.map(bloque).join('')}</ol></section>
+    <section class="tarjeta"><h3>Estructura de la clase</h3><ol>${grupo.estructura.map(bloque).join('')}</ol></section>
     <section class="tarjeta"><h3>Historial (${sesiones.length})</h3>${sesiones.length
     ? `<div class="lista">${sesiones.map((s) => filaSesion(s)).join('')}</div>
       <div class="fila"><button class="btn secundario peq" data-accion="copiar">Copiar todo</button><button class="btn secundario peq" data-accion="descargar">Descargar .txt</button></div>`

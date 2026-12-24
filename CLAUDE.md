@@ -2,10 +2,10 @@
 
 Web para que un entrenador de pádel prepare sus clases: lee una base de ejercicios, organiza grupos por día y hora, genera clases sin repetir ejercicios y guarda el historial. Se usa sobre todo en el móvil, en pista.
 
-## Estado: Fases 1 y 2 hechas. Siguiente: replantear el diseño y ajustar el generador con la base definitiva
+## Estado: Fases 1 y 2 hechas. Diseño "Pista" aplicado. Siguiente: ajustar el generador con la base definitiva
 - Fase 1 (local): 1a datos · 1b estilos · 1c grupos y días · 1d objetivo semanal · 1e generador · 1f historial, exportar y copia JSON · 1g móvil y GitHub Pages
 - Fase 2: alumnos sin nombre (nivel, niño/adulto), asistencia y niveles mezclados
-- Fase 3: nube y cuentas (Firebase o Supabase) · Fase 4: diseño final y otros entrenadores
+- Fase 3: nube y cuentas (Firebase o Supabase) · Fase 4: otros entrenadores
 
 ## Forma de trabajo
 - Un paso por sesión; al acabar: actualizar este archivo, commit y parar. No adelantar pasos.
@@ -14,9 +14,9 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 ## Estructura
 - `data/`: un CSV por pestaña + `indice.json` (lista de pestañas y fecha de la base)
 - `js/datos/`: `repositorio.js` (única puerta a los datos), `ejercicios.js` y `csv.js` (cargador), `almacen.js` (localStorage)
-- `css/tema.css` (TODOS los colores) y `css/base.css` (componentes) · `fonts/` (Sora y JetBrains Mono)
-- `js/app.js` (cabecera, menú y rutas `#/…`), `js/vistas/` (una por sección), `js/ui.js` (piezas comunes), `js/tema.js`
-- `js/generador.js` (reglas), `js/objetivos.js` (texto → golpes y fases), `js/plantillas.js` (estructuras), `js/texto-clase.js` (formato final), `js/fechas.js`
+- `css/tema.css` (TODOS los colores) y `css/base.css` (componentes) · `fonts/` (Barlow y Barlow Condensed)
+- `js/app.js` (menú y rutas `#/…`), `js/vistas/` (una por sección), `js/ui.js` (piezas comunes), `js/tema.js`
+- `js/generador.js` (reglas), `js/objetivos.js` (texto → golpes y fases), `js/plantillas.js` (estructuras), `js/texto-clase.js` (formato final), `js/fechas.js`, `js/agenda.js` (qué clases tocan)
 - Pruebas: `node --test tests/*.test.mjs` · Ver la web: `python -m http.server` y abrir http://localhost:8000
 
 ## Código
@@ -29,7 +29,8 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 - Actualizar la base: reemplazar los CSV y cambiar `actualizado` en `indice.json`. Pestaña nueva = una línea más ahí.
 - `id` = columna ID si existe; si no, hash de pestaña + texto. `idTexto` es siempre el hash. Las sesiones guardan ambos y una copia del texto; comparar por cualquiera de los dos.
 - Nunca guardar nombres de alumnos. Generador sin IA ni APIs.
-- Estilo: copia de la web de mecanografía en azul, cabecera siempre oscura. 2ª serie de gráficos en ámbar, tarjeta "Generar clase" en turquesa, racha cálida con llama. `#/estilos` es un muestrario temporal.
+- Estilo "Pista": azul de pista, líneas blancas y amarillo de pelota, esquinas rectas, sin tarjetas ni píldoras (`casillas`). Menú abajo en móvil y lateral desde 860 px. Temas Azul y Noche. NO debe parecerse a su web de mecanografía.
+- `#/pista/ID`: clase a pantalla completa; se tacha cada bloque y la pantalla no se apaga.
 - Generador: primero filtros (`apto`), luego puntos (`puntuar`, `encaje`) y azar con semilla. Nunca sube del nivel del grupo. Chiquita y "muy avanzado", solo nivel ●●●. Si nada encaja, lo dice.
 - Borrador de clase separado del historial; solo "Guardar en el historial" crea la sesión.
 - Alumnos (`js/alumnos.js`): plazas `{ n, nivel, nino }` sin nombre. La clase va al nivel más común de los que vienen (empate: el bajo) y avisa si alguien está por debajo.

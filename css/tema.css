@@ -1,58 +1,49 @@
-/* TODOS los colores de la web. light-dark(claro, oscuro) elige según el tema activo. */
-@font-face { font-family: Sora; src: url(../fonts/sora.woff2) format('woff2'); font-weight: 100 800; font-display: swap; }
-@font-face { font-family: 'JetBrains Mono'; src: url(../fonts/jetbrains-mono.woff2) format('woff2'); font-weight: 100 800; font-display: swap; }
+/* TODOS los colores de la web, y las letras. Dos temas: Azul (de pista) y Noche. */
+@font-face { font-family: Barlow; src: url(../fonts/barlow-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Barlow; src: url(../fonts/barlow-500.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Barlow; src: url(../fonts/barlow-600.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url(../fonts/barlow-condensed-600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url(../fonts/barlow-condensed-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
-  color-scheme: light dark; /* Automático */
+  color-scheme: dark;
 
-  /* Azul del club: PROVISIONAL, cambiar solo esta línea */
-  --azul: #1E5BFF;
-  --azul-claro: #5B8CFF;
-  --enlace: light-dark(var(--azul), var(--azul-claro));
-  --sobre-azul: #FFFFFF;
+  /* Azul de pista: PROVISIONAL. Al cambiar esta línea por el del club, el resto de azules se ajusta solo. */
+  --azul: #1549C9;
+  --pelota: #DCF23C;
+  --sobre-pelota: #10204D;
 
-  --fondo: light-dark(#F4F6FA, #14161C);
-  --tarjeta: light-dark(#FFFFFF, #1D2028);
-  --borde: light-dark(#E3E7EE, #2A2E38);
-  --texto: light-dark(#1A1C22, #F2F3F5);
-  --texto-2: light-dark(#5C6270, #A8ADB8);
-
-  /* Cabecera y navegación: siempre oscuras, como en la web de mecanografía */
-  --banda: #14161C;
-  --banda-borde: #2A2E38;
-  --banda-texto: #F2F3F5;
-  --banda-texto-2: #A8ADB8;
-
-  /* Acentos de tarjeta */
-  --ambar: #F59E0B;
-  --morado: #A855F7;
-  --rojo: #EF4444;
-  --turquesa: #14B8A6;
-  --pizarra: #64748B;
-  --carmesi: #E11D48;
-  --verde: #22C55E;
-  --rosa: #EC4899;
+  --fondo: var(--azul);
+  --fondo-alto: color-mix(in srgb, var(--azul) 88%, #FFFFFF);
+  --fondo-bajo: color-mix(in srgb, var(--azul) 62%, #000A33);
+  --linea: rgb(255 255 255 / .5);
+  --linea-fuerte: #FFFFFF;
+  --texto: #FFFFFF;
+  --texto-2: #D3DFFF;
+  --borde-casilla: color-mix(in srgb, var(--fondo) 50%, #FFFFFF);
+  --elegido: #FFFFFF;
+  --sobre-elegido: var(--azul);
 
   /* Fases y etiquetas de ejercicios */
-  --fase-defensa: light-dark(#B91C1C, #FCA5A5);
-  --fase-ataque: light-dark(#1D4ED8, #93B4FF);
-  --fase-contraataque: light-dark(#7E22CE, #D8B4FE);
-  --fase-general: light-dark(#4B5563, #C3C8D1);
-  --ninos-fondo: #FACC15;
-  --ninos-texto: #1A1C22;
+  --fase-defensa: #C81E32;
+  --fase-ataque: #FFFFFF;
+  --fase-contraataque: #7424C4;
+  --fase-general: #C9D0DE;
+  --ninos: #FACC15;
+  --oscuro: #10204D;
 
-  /* Gráficos, racha y avisos */
-  --serie-1: var(--azul);
-  --serie-2: var(--ambar);
-  --racha: var(--ambar);
-  --peligro: light-dark(#C81E1E, #F87171);
-  --aviso: var(--ambar);
+  --peligro: #FFD3D6;
+  --error: #A3142A;
 
-  --r-tarjeta: 16px;
-  --r-boton: 12px;
-  --r-pildora: 999px;
-  --letra: Sora, system-ui, sans-serif;
-  --letra-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --letra: Barlow, system-ui, sans-serif;
+  --letra-titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
-:root[data-tema=claro] { color-scheme: light; }
-:root[data-tema=oscuro] { color-scheme: dark; }
+:root[data-tema=noche] {
+  --fondo: color-mix(in srgb, var(--azul) 16%, #05070D);
+  --fondo-alto: color-mix(in srgb, var(--azul) 45%, #05070D);
+  --fondo-bajo: #05070D;
+  --borde-casilla: color-mix(in srgb, var(--fondo) 72%, #FFFFFF);
+  --linea: rgb(255 255 255 / .28);
+  --linea-fuerte: rgb(255 255 255 / .7);
+  --texto-2: #B4BFD9;
+}

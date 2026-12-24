@@ -1,9 +1,8 @@
 import { getObjetivos, guardarObjetivo } from '../datos/repositorio.js';
 import { hoy, lunesDe, sumarDias } from '../fechas.js';
-import { explicar } from '../objetivos.js';
-import { esc, fechaCorta, titulo } from '../ui.js';
+import { explicar, RAPIDOS } from '../objetivos.js';
+import { casillas, esc, fechaCorta, titulo } from '../ui.js';
 
-const RAPIDOS = ['Derecha y revés de fondo', 'Salida de pared', 'Globo', 'Volea', 'Bandeja', 'Remate', 'Saque y resto', 'Bajada de pared', 'Ataque', 'Defensa', 'Contraataque'];
 let semana = null;
 let texto = null; // null = lo guardado
 
@@ -19,7 +18,7 @@ export async function vistaObjetivo() {
       <h3>${semana === lunesDe(hoy()) ? 'Esta semana' : 'Semana'}: ${fechaCorta(semana)} – ${fechaCorta(sumarDias(semana, 6))}</h3>
       <div class="fila"><button class="btn secundario peq" data-mover="-7">← Anterior</button><button class="btn secundario peq" data-mover="7">Siguiente →</button></div>
       <label class="campo">Objetivo<input name="objetivo" maxlength="120" value="${esc(actual)}" placeholder="Derecha y revés de fondo"></label>
-      <div class="fila">${RAPIDOS.map((r) => `<button class="pildora" data-rapido="${r}" aria-pressed="${r === actual}">${r}</button>`).join('')}</div>
+      ${casillas(RAPIDOS.map((r) => ({ id: r, nombre: r })), actual, 'rapido', 140)}
       <p class="mute">${esc(explicar(actual))}</p>
       <button class="btn grande" data-accion="guardar">${distinto || !guardado ? 'Guardar objetivo' : 'Guardado ✓'}</button>
     </section>

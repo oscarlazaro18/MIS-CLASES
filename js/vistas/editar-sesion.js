@@ -1,7 +1,7 @@
 // Edición de una clase guardada. Los cambios solo se guardan al pulsar "Guardar cambios".
 import { getSesion, guardarSesion } from '../datos/repositorio.js';
 import { esFecha } from '../fechas.js';
-import { esc, pildorasAsistencia, titulo } from '../ui.js';
+import { esc, casillasAsistencia, titulo } from '../ui.js';
 
 let edicion = null;
 
@@ -19,7 +19,7 @@ export async function vistaEditarSesion(id) {
     <section class="tarjeta">
       <label class="campo">Fecha<input type="date" name="fecha" value="${esc(edicion.fecha)}"></label>
       <label class="campo">Objetivo<input name="objetivo" maxlength="120" value="${esc(edicion.objetivo)}"></label>
-      ${edicion.asistencia?.length ? `<div class="campo">Alumnos que vinieron<div class="fila">${pildorasAsistencia(edicion.asistencia)}</div></div>` : ''}</section>
+      ${edicion.asistencia?.length ? `<div class="campo">Alumnos que vinieron${casillasAsistencia(edicion.asistencia)}</div>` : ''}</section>
     <section class="lista">${edicion.bloques.map(editorBloque).join('')}
       <button class="btn secundario" data-accion="anadir">+ Añadir bloque</button></section>
     <button class="btn grande" data-accion="guardar">Guardar cambios</button>

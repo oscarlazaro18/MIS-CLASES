@@ -1,5 +1,5 @@
 import { getBase } from '../datos/repositorio.js';
-import { dificultad, esc, etiquetaFase, fechaCorta, pildoras, titulo } from '../ui.js';
+import { dificultad, esc, etiquetaFase, fechaCorta, casillas, titulo } from '../ui.js';
 
 let activa = null;
 
@@ -22,7 +22,7 @@ export async function vistaBase() {
   const pestana = base.pestanas.find((p) => p.id === activa) ?? base.pestanas[0];
   return `
     ${titulo('Base de datos', `Base de datos actualizada el ${fechaCorta(base.actualizado)}. Se edita en tu Google Sheet; aquí solo se consulta.`)}
-    <div class="fila">${pildoras(base.pestanas.map((p) => ({ id: p.id, nombre: p.nombre, extra: p.ejercicios.length })), pestana.id, 'pestana')}</div>
+    ${casillas(base.pestanas.map((p) => ({ id: p.id, nombre: p.nombre, extra: p.ejercicios.length })), pestana.id, 'pestana')}
     <section class="lista">${contenido(pestana)}</section>`;
 }
 

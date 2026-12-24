@@ -1,7 +1,7 @@
 import { deshacerImportacion, exportarCopia, getAjustes, guardarAjustes, hayImportacion, importarCopia, revisarCopia } from '../datos/repositorio.js';
 import { hoy } from '../fechas.js';
 import { getTema, setTema, TEMAS } from '../tema.js';
-import { avisar, descargar, esc, fechaCorta, pildoras, titulo } from '../ui.js';
+import { avisar, descargar, esc, fechaCorta, casillas, titulo } from '../ui.js';
 
 export async function vistaAjustes() {
   const { nombre = '', ultimaCopia } = await getAjustes();
@@ -13,10 +13,9 @@ export async function vistaAjustes() {
       <button class="btn grande" data-accion="exportar">Exportar copia</button>
       <label class="campo">Importar una copia (sustituye lo que haya aquí)<input type="file" name="copia" accept=".json,application/json"></label>
       ${await hayImportacion() ? '<button class="btn secundario" data-accion="deshacer">Deshacer la última importación</button>' : ''}</section>
-    <section class="tarjeta"><h3>Tema</h3><div class="fila">${pildoras(TEMAS, getTema(), 'tema')}</div></section>
+    <section class="tarjeta"><h3>Tema</h3>${casillas(TEMAS, getTema(), 'tema')}</section>
     <section class="tarjeta"><h3>Tu nombre</h3>
-      <label class="campo">Para el saludo. Se guarda solo en este navegador.<input name="nombre" maxlength="30" autocomplete="given-name" value="${esc(nombre)}"></label></section>
-    <p><a href="#/estilos">Ver muestrario de estilos</a></p>`;
+      <label class="campo">Para el saludo. Se guarda solo en este navegador.<input name="nombre" maxlength="30" autocomplete="given-name" value="${esc(nombre)}"></label></section>`;
 }
 
 vistaAjustes.clic = async ({ dataset }) => {

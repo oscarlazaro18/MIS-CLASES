@@ -1,6 +1,6 @@
 import { getGrupos, getSesiones } from '../datos/repositorio.js';
 import { inicioPeriodo, lunesDe, hoy, sumarDias } from '../fechas.js';
-import { esc, filaSesion, opciones, pildoras, titulo } from '../ui.js';
+import { esc, filaSesion, opciones, casillas, titulo } from '../ui.js';
 
 const PERIODOS = [{ id: 'semana', nombre: 'Semana' }, { id: 'mes', nombre: 'Mes' }, { id: 'temporada', nombre: 'Temporada' }, { id: 'todo', nombre: 'Todo' }];
 let periodo = 'temporada';
@@ -25,7 +25,7 @@ export async function vistaHistorial() {
   const golpes = masTrabajado(sesiones);
   return `
     ${titulo('Historial')}
-    <div class="fila">${pildoras(PERIODOS, periodo, 'periodo')}</div>
+    ${casillas(PERIODOS, periodo, 'periodo')}
     <label class="campo">Grupo<select name="grupo"><option value="">Todos</option>${opciones(grupos, grupoId)}</select></label>
     <section class="estadisticas">${dato(sesiones.length, 'clases')}${dato(ejercicios.size, 'ejercicios distintos')}</section>
     ${golpes.length ? `<section class="tarjeta"><h3>Lo más trabajado</h3><div class="fila">${golpes.map(([g, n]) => `<span class="etiqueta">${esc(g)} · ${n}</span>`).join('')}</div></section>` : ''}

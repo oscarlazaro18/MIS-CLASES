@@ -3,10 +3,10 @@ import { borrarBorrador, getAjustes, getBase, getBorrador, getEjercicios, getGru
 import { nivelClase, nombrePlaza, porDebajo, presentes, todosVienen } from '../alumnos.js';
 import { esFecha, lunesDe, proximaFecha } from '../fechas.js';
 import { cambiarBloque, generarBloques, vecesSeguidas } from '../generador.js';
-import { explicar } from '../objetivos.js';
+import { explicar, RAPIDOS } from '../objetivos.js';
 import { origenes } from '../plantillas.js';
 import { textoClase } from '../texto-clase.js';
-import { dificultad, esc, etiquetaFase, fechaCorta, opciones, pildorasAsistencia, titulo } from '../ui.js';
+import { casillas, dificultad, esc, etiquetaFase, fechaCorta, opciones, casillasAsistencia, titulo } from '../ui.js';
 
 let abierto = false; // el formulario se pliega al tener borrador, salvo que se esté tocando
 let datos = null; // { fecha, objetivo, propio, asistencia } del formulario; propio = objetivo cambiado a mano
@@ -57,11 +57,14 @@ export async function vistaGenerar(id) {
   return `
     <a href="#/grupo/${esc(id)}">← ${esc(grupo.nombre)}</a>
     ${titulo(borrador ? 'Borrador de clase' : 'Generar clase', borrador ? `${grupo.nombre} · ${fechaCorta(borrador.fecha)} · sin guardar todavía` : grupo.nombre)}
-    <details class="tarjeta" ${borrador && !abierto ? '' : 'open'}><summary>Fecha, objetivo y asistencia</summary>
+    <div class="${borrador ? 'doble' : 'columna'}"><div class="columna">
+    <details class="tarjeta" ${borrador && !abierto && !matchMedia('(min-width: 860px)').matches ? '' : 'open'}><summary>Fecha, objetivo y asistencia</summary>
       <label class="campo">Fecha<input type="date" name="fecha" value="${esc(datos.fecha)}"></label>
       <label class="campo">Objetivo (por defecto, el de la semana)<input name="objetivo" maxlength="120" value="${esc(datos.objetivo)}" placeholder="Volea, defensa…"></label>
+      ${casillas(RAPIDOS.map((r) => ({ id: r, nombre: r })), datos.objetivo, 'rapido', 140)}
       <p class="mute">${esc(explicar(datos.objetivo))}</p>
-      ${datos.asistencia.length ? `<div class="campo">Alumnos que vienen (${presentes(datos.asistencia).length} de ${datos.asistencia.length})<div class="fila">${pildorasAsistencia(datos.asistencia)}</div></div>` : ''}
+      ${borrador && datos.objetivo !== borrador.objetivo ? '<p class="aviso">Has cambiado el objetivo: vuelve a generar la clase para aplicarlo.</p>' : ''}
+      ${datos.asistencia.length ? `<div class="campo">Alumnos que vienen (${presentes(datos.asistencia).length} de ${datos.asistencia.length})${casillasAsistencia(datos.asistencia)}</div>` : ''}
       <p>Nivel de la clase: ${dificultad(nivel)}</p>
       <label class="opcion"><input type="checkbox" name="dudosos" ${ajustes.incluirDudosos ? 'checked' : ''}> Incluir ejercicios dudosos (?)</label>
       <button class="btn ${borrador ? 'secundario' : 'grande'}" data-accion="generar">${borrador ? 'Volver a generar entera' : 'Generar clase'}</button>
@@ -70,18 +73,19 @@ export async function vistaGenerar(id) {
     ${borrador && nivel !== (borrador.nivel ?? grupo.nivel) ? `<p class="aviso">Este borrador se hizo para nivel ${dificultad(borrador.nivel ?? grupo.nivel)}. Vuelve a generarlo para adaptarlo a quien viene.</p>` : ''}
     ${borrador ? `
     ${seguidas ? `<p class="aviso">Objetivo ya trabajado en ${seguidas === 1 ? 'la última clase' : `las ${seguidas} últimas clases`}: priorizo ejercicios del nivel del grupo antes que los más fáciles.</p>` : ''}
-    <section class="lista">${borrador.bloques.map(editorBloque).join('')}
+    </div><div class="columna"><section class="lista">${borrador.bloques.map(editorBloque).join('')}
       <label class="campo">Añadir bloque<select name="anadir"><option value="-">Elegir…</option>${opciones(origenes(base.pestanas))}</select></label></section>
     <section class="tarjeta"><h3>Así queda</h3><p class="clase" id="previa">${esc(textoClase(grupo, borrador))}</p></section>
     <button class="btn grande" data-accion="guardar">Guardar en el historial</button>
-    <button class="btn peligro" data-accion="descartar">Descartar borrador</button>` : ''}`;
+    <button class="btn peligro" data-accion="descartar">Descartar borrador</button>` : ''}
+    </div></div>`;
 }
 
 vistaGenerar.entrar = () => { datos = null; abierto = false; };
 
 vistaGenerar.cambio = async ({ name, value, checked, dataset }, id) => {
   if (name === 'dudosos') { await guardarAjustes({ incluirDudosos: checked }); return false; }
-  if (name === 'objetivo') { datos.objetivo = value.trim(); datos.propio = true; return false; }
+  if (name === 'objetivo') { datos.objetivo = value.trim(); datos.propio = true; return false; } // sin repintar: se tragaría el toque en Generar
   const borrador = await getBorrador(id);
   if (name === 'fecha') {
     abierto = true;
@@ -116,6 +120,7 @@ vistaGenerar.clic = async ({ dataset }, id) => {
     if (borrador) await guardarBorrador(id, { ...borrador, asistencia: datos.asistencia });
     return true;
   }
+  if (dataset.rapido) { abierto = true; datos.objetivo = dataset.rapido; datos.propio = true; return true; }
   if (dataset.accion === 'generar') {
     if (datos.asistencia.length && !presentes(datos.asistencia).length) throw new Error('Marca al menos un alumno que venga.');
     if (!esFecha(datos.fecha)) throw new Error('Elige la fecha de la clase.');
