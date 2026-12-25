@@ -17,7 +17,7 @@ const base = (titulo, pestanas, clave = '') => ({ titulo, pestanas, texto: '', c
 export const PLANTILLAS = [
   { id: 'adultos', nombre: 'Adultos', bloques: [
     fijo('Peloteo FF / FR'), base('Control', ['controles']), base('Carro', ['carros']), base('Situación', ['situaciones']), fijo('Partido')] },
-  { id: 'adultos2', nombre: 'Adultos (2ª plantilla)', bloques: [
+  { id: 'adultos2', nombre: 'Adultos (2ª opción)', bloques: [
     fijo('Peloteo calentamiento en paralelo'), base('Carro', ['controles', 'carros']), base('Sit a 11 o a 15', ['situaciones']), fijo('Partido con saque')] },
   { id: 'iniciacion', nombre: 'Adultos de iniciación', bloques: [
     fijo('Peloteo'), base('Control o carro', ['controles', 'carros']), base('Situación', ['situaciones']), fijo('Partido')] },

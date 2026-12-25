@@ -13,18 +13,20 @@ function editorBloque(b, i, lista) {
   const campo = (nombre, etiqueta, valor, pista = '') =>
     `<label class="campo">${etiqueta}<input name="${nombre}" data-bloque="${i}" value="${esc(valor)}" placeholder="${pista}"></label>`;
   return `<div class="bloque">
-    <label class="campo">Bloque ${i + 1}<select name="origen" data-bloque="${i}">${opciones(lista, origenDe(b))}</select></label>
+    <label class="campo">Bloque ${i + 1}: de dónde sale<select name="origen" data-bloque="${i}">${opciones(lista, origenDe(b))}</select></label>
     ${b.pestanas.length
-    ? `${campo('titulo', 'Título', b.titulo, 'Carro, Situación…')}${campo('clave', 'Buscar siempre (opcional, en vez del objetivo)', b.clave, 'volea, set…')}`
+    ? `${campo('titulo', 'Título', b.titulo, 'Carro, Situación…')}${campo('clave', 'Buscar siempre esto, aunque el objetivo sea otro (opcional)', b.clave, 'volea, set…')}`
     : `${campo('titulo', 'Título (opcional)', b.titulo)}${campo('texto', 'Texto', b.texto, 'Peloteo FF / FR')}`}
     <div class="fila"><button class="btn secundario peq" data-subir="${i}" ${i ? '' : 'disabled'}>↑ Subir</button>
       <button class="btn peligro peq" data-quitar="${i}">Quitar</button></div></div>`;
 }
 
 const editorPlaza = (p, i) => `<div class="plaza"><span>Alumno ${p.n}</span>
-  <select name="plazaNivel" data-plaza="${i}" aria-label="Nivel del alumno ${p.n}">${opciones(NIVELES.map((n) => ({ ...n, nombre: n.nombre.slice(0, 3) })), p.nivel)}</select>
+  <select name="plazaNivel" data-plaza="${i}" aria-label="Nivel del alumno ${p.n}">${opciones(NIVELES.map((n) => ({ ...n, nombre: n.nombre.slice(4) })), p.nivel)}</select>
   <select name="plazaEdad" data-plaza="${i}" aria-label="Edad del alumno ${p.n}">${opciones([{ id: '', nombre: 'Adulto' }, { id: 'nino', nombre: 'Niño' }], p.nino ? 'nino' : '')}</select>
   <button class="btn peligro peq" data-borrar-plaza="${i}" aria-label="Quitar alumno ${p.n}">✕</button></div>`;
+
+const resumenPlantilla = (p) => `<p><strong>${esc(p.nombre)}:</strong> ${p.bloques.map((b) => esc(b.titulo || b.texto)).join(', ')}.</p>`;
 
 export async function vistaEditarGrupo(id) {
   if (edicion?.ruta !== id) {
@@ -48,12 +50,15 @@ export async function vistaEditarGrupo(id) {
       <label class="campo todo">Notas (sin nombres de alumnos)<textarea name="notas">${esc(g.notas)}</textarea></label>
     </section>
     <section class="tarjeta"><h3>Alumnos (${g.plazas.length})</h3>
-      <p class="mute">Opcional y sin nombres: solo nivel y si es niño o adulto. Sirve para marcar quién viene.</p>
+      <p class="mute">Opcional. Añade una línea por cada alumno del grupo, sin su nombre, con su nivel y si es niño o adulto. Al preparar una clase marcas quién viene y los ejercicios se adaptan a ellos.</p>
       ${g.plazas.map(editorPlaza).join('')}
       <button class="btn secundario" data-accion="alumno">+ Añadir alumno</button>
-      ${g.plazas.length ? `<label class="opcion"><input type="checkbox" name="nivelAuto" ${g.nivelAuto ? 'checked' : ''}> <span>Calcular el nivel del grupo con los alumnos ${auto ? dificultad(g.nivel) : ''}</span></label>` : ''}</section>
+      ${g.plazas.length ? `<label class="opcion"><input type="checkbox" name="nivelAuto" ${g.nivelAuto ? 'checked' : ''}> <span>Calcular el nivel del grupo con los alumnos${auto ? `: ${NIVELES[g.nivel - 1].nombre.slice(4)} ${dificultad(g.nivel)}` : ''}</span></label>
+      <p class="mute">Usa el nivel que más se repite y, si hay empate, el más bajo. Desmárcalo para elegir tú el nivel arriba.</p>` : ''}</section>
     <section class="tarjeta"><h3>Estructura de la clase</h3>
-      <label class="campo">Cargar plantilla<select name="plantilla"><option value="">Elegir…</option>${opciones(PLANTILLAS)}</select></label>
+      <p class="mute">Los bloques que tendrán las clases de este grupo, en orden. Los de «Texto fijo» salen siempre igual; los demás se rellenan con ejercicios de tu base, sin repetir los de las últimas clases.</p>
+      <label class="campo">Usar una estructura ya hecha (sustituye los bloques de abajo)<select name="plantilla"><option value="">Elegir…</option>${opciones(PLANTILLAS)}</select></label>
+      <details class="ayuda"><summary>Qué lleva cada una</summary><div class="lista">${PLANTILLAS.map(resumenPlantilla).join('')}</div></details>
       ${g.estructura.map((b, i) => editorBloque(b, i, lista)).join('')}
       <button class="btn secundario" data-accion="anadir">+ Añadir bloque</button></section>
     <button class="btn grande" data-accion="guardar">Guardar grupo</button>
@@ -73,7 +78,7 @@ vistaEditarGrupo.cambio = ({ name, value, checked, dataset }) => {
     return true;
   }
   if (name === 'plantilla') {
-    if (value && confirm('¿Sustituir la estructura actual por la plantilla?')) g.estructura = bloquesDe(value);
+    if (value && confirm('¿Sustituir los bloques actuales por los de esta estructura?')) g.estructura = bloquesDe(value);
     return true;
   }
   if (name === 'tipo') {
