@@ -10,6 +10,13 @@ export function nuevaPlaza(plazas, nivel = 1, nino = false) {
   return { n: Math.max(0, ...plazas.map((p) => p.n)) + 1, nivel: ultima?.nivel ?? nivel, nino: ultima?.nino ?? nino };
 }
 
+/** Deja la lista con `cuantos` alumnos: añade al final o quita los últimos. */
+export function cambiarCuantos(plazas, cuantos, nivel = 1, nino = false) {
+  const lista = plazas.slice(0, cuantos);
+  while (lista.length < cuantos) lista.push(nuevaPlaza(lista, nivel, nino));
+  return lista;
+}
+
 /** Asistencia inicial de una clase: vienen todos. */
 export const todosVienen = (grupo) => plazasDe(grupo).map((p) => ({ ...p, vino: true }));
 

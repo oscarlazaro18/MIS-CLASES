@@ -21,3 +21,11 @@ test('el número de alumno no se reutiliza mientras quede uno mayor y la asisten
   assert.equal(nuevaPlaza([p(1, 1), p(4, 2)]).n, 5);
   assert.deepEqual(resumenAsistencia([{ asistencia: [p(1, 1)] }, { asistencia: [p(1, 1, false)] }, {}]).get(1), { vino: 1, total: 2 });
 });
+
+test('cambiar cuántos son conserva a los que ya estaban', async () => {
+  const { cambiarCuantos } = await import('../js/alumnos.js');
+  const antes = [{ n: 2, nivel: 3, nino: false }, { n: 5, nivel: 1, nino: false }];
+  assert.deepEqual(cambiarCuantos(antes, 3).map((p) => [p.n, p.nivel]), [[2, 3], [5, 1], [6, 1]]);
+  assert.deepEqual(cambiarCuantos(antes, 1), [antes[0]]);
+  assert.deepEqual(cambiarCuantos([], 2, 2, true), [{ n: 1, nivel: 2, nino: true }, { n: 2, nivel: 2, nino: true }]);
+});

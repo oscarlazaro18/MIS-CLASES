@@ -32,6 +32,7 @@ Web para que un entrenador de pádel prepare sus clases: lee una base de ejercic
 - Estilo "Pista": azul de pista, líneas blancas y amarillo de pelota, esquinas rectas, sin tarjetas ni píldoras (`casillas`). Menú abajo en móvil y lateral desde 860 px. Temas Azul y Noche. NO debe parecerse a su web de mecanografía.
 - `#/pista/ID`: clase a pantalla completa; se tacha cada bloque y la pantalla no se apaga.
 - Nube: los datos viven en el aparato y Firebase los iguala; gana el cambio más reciente. Se guarda siempre con `guardarDatos`. SDK propio en `js/vendor/` (no editar). Reglas en `firebase/firestore.rules`; el correo autorizado solo en la consola. Preparado para añadir `clubes/{id}`.
+- Se escribe para un monitor que no conoce la web: palabras de pista, nada técnico («plantilla», «generar», «bloque»). Grupo = a quién das clase (una vez, en 3 pasos); clase = una por semana. Niveles de personas con palabras (`nivel()`); los puntos solo para ejercicios.
 - Generador: primero filtros (`apto`), luego puntos (`puntuar`, `encaje`) y azar con semilla. Nunca sube del nivel del grupo. Chiquita y "muy avanzado", solo nivel ●●●. Si nada encaja, lo dice.
 - Borrador de clase separado del historial; solo "Guardar en el historial" crea la sesión.
 - Alumnos (`js/alumnos.js`): plazas `{ n, nivel, nino }` sin nombre. La clase va al nivel más común de los que vienen (empate: el bajo) y avisa si alguien está por debajo.

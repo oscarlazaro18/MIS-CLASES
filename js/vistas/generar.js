@@ -6,7 +6,7 @@ import { cambiarBloque, generarBloques, vecesSeguidas } from '../generador.js';
 import { explicar, RAPIDOS } from '../objetivos.js';
 import { origenes } from '../plantillas.js';
 import { textoClase } from '../texto-clase.js';
-import { casillas, dificultad, esc, etiquetaFase, fechaCorta, opciones, casillasAsistencia, titulo } from '../ui.js';
+import { casillas, dificultad, esc, nivel as nombreNivel, etiquetaFase, fechaCorta, opciones, casillasAsistencia, titulo } from '../ui.js';
 
 let abierto = false; // el formulario se pliega al tener borrador, salvo que se esté tocando
 let datos = null; // { fecha, objetivo, propio, asistencia } del formulario; propio = objetivo cambiado a mano
@@ -42,7 +42,7 @@ function editorBloque(b, i) {
 function avisoNiveles(asistencia, nivel) {
   const bajos = porDebajo(asistencia, nivel);
   if (!bajos.length) return '';
-  return `<p class="aviso">${bajos.map((a) => `${nombrePlaza(a)} (${dificultad(a.nivel)})`).join(', ')} ${bajos.length === 1 ? 'está' : 'están'} por debajo del nivel de la clase: prepara una versión más fácil.</p>`;
+  return `<p class="aviso">${bajos.map((a) => `${nombrePlaza(a)} (${nombreNivel(a.nivel)})`).join(', ')} ${bajos.length === 1 ? 'está' : 'están'} por debajo del nivel de la clase: prepara una versión más fácil.</p>`;
 }
 
 export async function vistaGenerar(id) {
@@ -56,21 +56,21 @@ export async function vistaGenerar(id) {
   const seguidas = borrador ? vecesSeguidas(borrador.objetivo, sesiones.filter((s) => s.fecha <= borrador.fecha)) : 0;
   return `
     <a href="#/grupo/${esc(id)}">← ${esc(grupo.nombre)}</a>
-    ${titulo(borrador ? 'Borrador de clase' : 'Generar clase', borrador ? `${grupo.nombre} · ${fechaCorta(borrador.fecha)} · sin guardar todavía` : grupo.nombre)}
+    ${titulo(borrador ? 'Tu clase, sin guardar' : 'Preparar clase', borrador ? `${grupo.nombre} · ${fechaCorta(borrador.fecha)}` : grupo.nombre)}
     <div class="${borrador ? 'doble' : 'columna'}"><div class="columna">
     <details class="tarjeta" ${borrador && !abierto && !matchMedia('(min-width: 860px)').matches ? '' : 'open'}><summary>Fecha, objetivo y asistencia</summary>
       <label class="campo">Fecha<input type="date" name="fecha" value="${esc(datos.fecha)}"></label>
       <label class="campo">Objetivo (por defecto, el de la semana)<input name="objetivo" maxlength="120" value="${esc(datos.objetivo)}" placeholder="Volea, defensa…"></label>
       ${casillas(RAPIDOS.map((r) => ({ id: r, nombre: r })), datos.objetivo, 'rapido', 140)}
       <p class="mute">${esc(explicar(datos.objetivo))}</p>
-      ${borrador && datos.objetivo !== borrador.objetivo ? '<p class="aviso">Has cambiado el objetivo: vuelve a generar la clase para aplicarlo.</p>' : ''}
-      ${datos.asistencia.length ? `<div class="campo">Alumnos que vienen (${presentes(datos.asistencia).length} de ${datos.asistencia.length})${casillasAsistencia(datos.asistencia)}</div>` : ''}
-      <p>Nivel de la clase: ${dificultad(nivel)}</p>
+      ${borrador && datos.objetivo !== borrador.objetivo ? '<p class="aviso">Has cambiado el objetivo: pulsa «Proponer otra clase entera» para aplicarlo.</p>' : ''}
+      ${datos.asistencia.length ? `<div class="campo">Toca a quien no venga (vienen ${presentes(datos.asistencia).length} de ${datos.asistencia.length})${casillasAsistencia(datos.asistencia)}</div>` : ''}
+      <p>Nivel de la clase: ${nombreNivel(nivel)}</p>
       <label class="opcion"><input type="checkbox" name="dudosos" ${ajustes.incluirDudosos ? 'checked' : ''}> Incluir ejercicios dudosos (?)</label>
-      <button class="btn ${borrador ? 'secundario' : 'grande'}" data-accion="generar">${borrador ? 'Volver a generar entera' : 'Generar clase'}</button>
+      <button class="btn ${borrador ? 'secundario' : 'grande'}" data-accion="generar">${borrador ? 'Proponer otra clase entera' : 'Proponer clase'}</button>
     </details>
     ${avisoNiveles(datos.asistencia, nivel)}
-    ${borrador && nivel !== (borrador.nivel ?? grupo.nivel) ? `<p class="aviso">Este borrador se hizo para nivel ${dificultad(borrador.nivel ?? grupo.nivel)}. Vuelve a generarlo para adaptarlo a quien viene.</p>` : ''}
+    ${borrador && nivel !== (borrador.nivel ?? grupo.nivel) ? `<p class="aviso">Este borrador se hizo para nivel ${nombreNivel(borrador.nivel ?? grupo.nivel)}. Pulsa «Proponer otra clase entera» para adaptarlo a quien viene.</p>` : ''}
     ${borrador ? `
     ${seguidas ? `<p class="aviso">Objetivo ya trabajado en ${seguidas === 1 ? 'la última clase' : `las ${seguidas} últimas clases`}: priorizo ejercicios del nivel del grupo antes que los más fáciles.</p>` : ''}
     </div><div class="columna"><section class="lista">${borrador.bloques.map(editorBloque).join('')}

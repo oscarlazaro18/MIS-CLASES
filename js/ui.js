@@ -36,14 +36,16 @@ export const opciones = (lista, activa) =>
   lista.map(({ id, nombre }) => `<option value="${esc(id)}"${String(id) === String(activa) ? ' selected' : ''}>${esc(nombre)}</option>`).join('');
 
 export const NIVELES = [
-  { id: 1, nombre: '●○○ Iniciación' },
-  { id: 2, nombre: '●●○ Intermedio' },
-  { id: 3, nombre: '●●● Avanzado' },
+  { id: 1, nombre: 'Iniciación', texto: 'Están empezando.' },
+  { id: 2, nombre: 'Intermedio', texto: 'Mantienen el peloteo y juegan partidos.' },
+  { id: 3, nombre: 'Avanzado', texto: 'Dominan casi todos los golpes.' },
 ];
+/** Nivel de personas y grupos, con palabras. Los puntos (dificultad) son para los ejercicios. */
+export const nivel = (n) => NIVELES[n - 1]?.nombre ?? '';
 
 /** Casillas para marcar quién viene. */
-export const casillasAsistencia = (asistencia) => `<div class="casillas" style="--ancho:96px">${asistencia.map((a) =>
-  `<button class="casilla" data-alumno="${a.n}" aria-pressed="${Boolean(a.vino)}" aria-label="Alumno ${a.n}, nivel ${a.nivel} de 3">${a.n}: ${'●'.repeat(a.nivel)}${'○'.repeat(3 - a.nivel)}${a.nino ? ' niño' : ''}</button>`).join('')}</div>`;
+export const casillasAsistencia = (asistencia) => `<div class="casillas" style="--ancho:110px">${asistencia.map((a) =>
+  `<button class="casilla" data-alumno="${a.n}" aria-pressed="${Boolean(a.vino)}" ><b>Alumno ${a.n}</b><br>${nivel(a.nivel)}</button>`).join('')}</div>`;
 
 export const filaSesion = (s, nombre = '') => `
   <a class="linea sesion" href="#/sesion/${esc(s.id)}"><span class="hora">${esc(fechaCorta(s.fecha).slice(0, 5))}<small>${esc(s.fecha.slice(0, 4))}</small></span>

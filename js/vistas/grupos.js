@@ -1,13 +1,13 @@
 import { getGrupos } from '../datos/repositorio.js';
 import { DIAS, diaSemana, horaFin, hoy } from '../fechas.js';
 import { nombreTipo } from '../plantillas.js';
-import { dificultad, esc, casillas, titulo } from '../ui.js';
+import { casillas, esc, nivel, titulo } from '../ui.js';
 
 let diaActivo = null;
 
 const fila = (g) => `
   <a class="linea" href="#/grupo/${esc(g.id)}"><span class="hora">${esc(g.hora)}<small>${horaFin(g)}</small></span>
-    <span class="titulo"><b>${esc(g.nombre)}</b><span class="mute">${esc(nombreTipo(g.tipo))} · ${dificultad(g.nivel)}</span></span></a>`;
+    <span class="titulo"><b>${esc(g.nombre)}</b><span class="mute">${esc(nombreTipo(g.tipo))} · ${nivel(g.nivel)}</span></span></a>`;
 
 export async function vistaGrupos() {
   const todos = await getGrupos({ archivados: true });
@@ -18,7 +18,7 @@ export async function vistaGrupos() {
   if (!dias.includes(diaActivo)) diaActivo = dias.find((d) => d >= diaSemana(hoy())) ?? dias[0] ?? null;
 
   return `
-    ${titulo('Grupos', activos.length ? '' : 'Crea tu primer grupo para empezar a preparar clases.')}
+    ${titulo('Grupos', 'Las personas a las que das clase. Cada grupo se crea una vez; toca uno para preparar su clase de la semana.')}
     ${dias.length ? `${casillas(dias.map((d) => ({ id: d, nombre: DIAS[d - 1] })), diaActivo, 'dia')}
       <section class="lista">${activos.filter((g) => g.dia === diaActivo).map(fila).join('')}</section>` : ''}
     <a class="btn grande" href="#/editar-grupo/nuevo">+ Nuevo grupo</a>
