@@ -46,11 +46,13 @@ export function interpretar(texto) {
   return { golpes, fases, fasesProbables, palabras };
 }
 
-/** Frase corta para enseñar cómo se ha entendido el objetivo. */
+const enLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l.at(-1)}` : l[0]);
+
+/** Frase corta para enseñar qué ejercicios se van a buscar. */
 export function explicar(texto) {
-  if (!texto) return 'Sin objetivo: se elige solo por nivel.';
+  if (!texto) return 'Sin objetivo: los ejercicios se eligen solo por el nivel.';
   const { golpes, fases, fasesProbables, palabras } = interpretar(texto);
-  if (palabras.length) return `No reconozco un golpe o fase; buscaré las palabras: ${palabras.join(', ')}.`;
-  const f = [...new Set([...fases, ...fasesProbables])];
-  return `Buscaré ${[golpes.length && `golpe: ${golpes.join(', ')}`, f.length && `fase: ${f.join(', ')}`].filter(Boolean).join(' · ') || 'por nivel'}.`;
+  if (palabras.length) return `Se buscarán ejercicios donde ponga: ${palabras.join(', ')}.`;
+  const cosas = [...golpes, ...new Set([...fases, ...fasesProbables].map((f) => f.toLowerCase()))];
+  return cosas.length ? `Se buscarán ejercicios de ${enLista(cosas)}.` : 'No entiendo este objetivo: los ejercicios se elegirán solo por el nivel.';
 }

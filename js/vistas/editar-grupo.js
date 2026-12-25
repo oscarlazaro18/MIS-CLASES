@@ -68,7 +68,7 @@ function editorParte(b, i, lista) {
 
 async function pasoClases(g) {
   const ejemplo = await claseDeEjemplo(g);
-  const fila = (b) => `<div class="ejemplo"><span>${b.titulo ? `<b>${esc(b.titulo)}</b>` : ''}${esc(abreviar(b.texto)) || '<span class="mute">Aún no hay ejercicios de este tipo en tu base</span>'}</span>
+  const fila = (b) => `<div class="ejemplo"><span>${b.titulo ? `<b>${esc(b.titulo)}</b>` : ''}${esc(abreviar(b.texto)) || '<span class="mute">Aún no hay ejercicios de este tipo</span>'}</span>
     <span class="mute">${b.pestanas.length ? 'Cambia cada clase' : 'Siempre igual'}</span></div>`;
   const editor = !edicion.partes ? '<button class="btn secundario" data-accion="partes">Cambiar las partes</button>' : `
     <section class="columna"><h2>Partes de la clase</h2>

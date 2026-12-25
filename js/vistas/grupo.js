@@ -26,7 +26,7 @@ export async function vistaGrupo(id) {
     ${grupo.notas ? `<p class="clase">${esc(grupo.notas)}</p>` : ''}
     <a class="btn grande" href="#/generar/${esc(id)}">${borrador ? 'Seguir preparando la clase' : sesiones.length ? 'Preparar clase' : 'Preparar su primera clase'}</a>
     <div class="fila"><a class="btn secundario" href="#/editar-grupo/${esc(id)}">Editar grupo</a>
-      <button class="btn secundario" data-accion="archivar">${grupo.archivado ? 'Desarchivar' : 'Archivar'}</button></div>
+      <button class="btn secundario" data-accion="archivar">${grupo.archivado ? 'Volver a activar' : 'Archivar (ya no le doy clase)'}</button></div>
     ${plazasDe(grupo).length ? `<section class="tarjeta"><h3>Alumnos</h3><ul class="lista">${plazasDe(grupo).map(plaza).join('')}</ul></section>` : ''}
     <section class="tarjeta"><h3>Cómo son sus clases</h3><ol>${grupo.estructura.map(bloque).join('')}</ol></section>
     <section class="tarjeta"><h3>Clases guardadas (${sesiones.length})</h3>${sesiones.length

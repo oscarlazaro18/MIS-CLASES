@@ -1,29 +1,35 @@
+// Consulta de la base de ejercicios. Solo se lee: se edita en el Google Sheet.
 import { getBase } from '../datos/repositorio.js';
-import { dificultad, esc, etiquetaFase, fechaCorta, casillas, titulo } from '../ui.js';
+import { casillas, esc, fechaCorta, titulo } from '../ui.js';
+import { buscador, nuevoFiltro, resultados } from './lista-ejercicios.js';
 
-let activa = null;
+let activa = 'todas';
+let filtro = nuevoFiltro();
 
-function ejercicio(e) {
-  return `<li class="ejercicio"><b>${esc(e.texto)}</b><div class="fila">${dificultad(e.dificultad)}${etiquetaFase(e.fase)}${
-    e.etiquetas.ninos ? '<span class="etiqueta ninos">Niños</span>' : ''}</div>${
-    e.notas ? `<p class="mute">${esc(e.notas)}</p>` : ''}</li>`;
-}
-
-function contenido(p) {
-  const avisos = p.avisos.length
-    ? `<div class="aviso">${p.avisos.map((a) => `<p>${esc(a)}</p>`).join('')}</div>` : '';
-  if (p.ejercicios.length) return `${avisos}<ul class="lista">${p.ejercicios.map(ejercicio).join('')}</ul>`;
-  const vacio = p.estado === 'sin-archivo' ? `Falta el archivo data/${p.archivo}.` : 'Esta pestaña no tiene ejercicios.';
-  return avisos || `<p class="aviso">${esc(vacio)}</p>`;
+function lista({ pestanas }) {
+  const elegidas = pestanas.filter((p) => activa === 'todas' || p.id === activa);
+  const ejercicios = elegidas.flatMap((p) => p.ejercicios.map((e) => ({ e, motivo: activa === 'todas' ? p.nombre : '' })));
+  return ejercicios.length ? resultados(ejercicios, filtro) : '<p class="aviso">Todavía no hay ejercicios de este tipo.</p>';
 }
 
 export async function vistaBase() {
   const base = await getBase();
-  const pestana = base.pestanas.find((p) => p.id === activa) ?? base.pestanas[0];
+  const avisos = base.pestanas.flatMap((p) => p.avisos.map((a) => `${p.nombre}. ${a}`));
+  const tipos = [{ id: 'todas', nombre: 'Todos' }, ...base.pestanas.map((p) => ({ id: p.id, nombre: p.nombre, extra: p.ejercicios.length }))];
   return `
-    ${titulo('Base de datos', `Base de datos actualizada el ${fechaCorta(base.actualizado)}. Se edita en tu Google Sheet; aquí solo se consulta.`)}
-    ${casillas(base.pestanas.map((p) => ({ id: p.id, nombre: p.nombre, extra: p.ejercicios.length })), pestana.id, 'pestana')}
-    <section class="lista">${contenido(pestana)}</section>`;
+    ${titulo('Ejercicios', `De aquí salen los ejercicios de tus clases. Se añaden y corrigen en el Google Sheet. Última actualización: ${fechaCorta(base.actualizado)}.`)}
+    ${buscador(filtro)}
+    <div class="campo">Tipo${casillas(tipos, activa, 'pestana')}</div>
+    ${avisos.length ? `<details class="tarjeta"><summary>Cosas por revisar en el Sheet (${avisos.length})</summary>${avisos.map((a) => `<p>${esc(a)}</p>`).join('')}</details>` : ''}
+    <section id="resultados" class="lista">${lista(base)}</section>`;
 }
 
-vistaBase.clic = (boton) => { activa = boton.dataset.pestana ?? activa; };
+vistaBase.entrar = () => { activa = 'todas'; filtro = nuevoFiltro(); };
+vistaBase.clic = ({ dataset }) => {
+  if (dataset.pestana) activa = dataset.pestana;
+  if (dataset.dificultad) filtro.dificultad = Number(dataset.dificultad);
+};
+vistaBase.escribir = async ({ value }) => {
+  filtro.texto = value;
+  document.getElementById('resultados').innerHTML = lista(await getBase());
+};

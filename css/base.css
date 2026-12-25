@@ -26,7 +26,7 @@ main:focus-visible { outline: none; }
 #vista { display: grid; gap: 22px; max-width: 1100px; padding: 24px 18px 32px; }
 .titulo { display: grid; gap: 4px; }
 
-.doble, .columna { display: grid; gap: 22px; align-content: start; }
+.columna { display: grid; gap: 22px; align-content: start; }
 
 /* Botones y casillas para elegir */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border: 2px solid var(--pelota); background: var(--pelota); color: var(--sobre-pelota); font-weight: 600; text-decoration: none; }
@@ -80,6 +80,8 @@ main:focus-visible { outline: none; }
 .campo ::placeholder { color: var(--texto-2); opacity: .75; }
 .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .campos .todo { grid-column: 1 / -1; }
+.parte { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.parte span { white-space: nowrap; }
 .bloque { display: grid; gap: 10px; padding-top: 12px; border-top: 2px solid var(--linea); }
 .plaza { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; max-width: 560px; }
 .plaza .casillas { grid-column: 1 / -1; }
@@ -115,6 +117,11 @@ body[data-ruta=pista] #vista { max-width: none; padding: 0; }
 .pista .ahora { background: var(--pelota); color: var(--sobre-pelota); }
 .pista .ahora b { color: inherit; }
 .pista .ahora button { font-size: 26px; font-weight: 500; }
+.pista li.ahora { flex-direction: column; }
+.reloj { margin: 0; padding: 0 18px 16px; font: 700 40px/1 var(--letra-titulo); font-variant-numeric: tabular-nums; }
+.pista .reloj .btn { flex: none; display: inline-flex; min-height: 48px; padding: 0 18px; font-size: 18px; background: var(--sobre-pelota); border: 0; color: #FFFFFF; }
+.reloj.tarde { color: var(--error); }
+.fin { padding: 12px 18px; border-top: 2px solid var(--linea); }
 .pista :focus-visible { outline-color: #FFFFFF; outline-offset: -4px; }
 
 @media (min-width: 860px) {
@@ -130,10 +137,11 @@ body[data-ruta=pista] #vista { max-width: none; padding: 0; }
   .portada .titulo { padding-right: 0; }
   .portada { grid-template-columns: 1fr auto; align-items: end; margin: -36px -40px 0; padding: 44px 40px 34px; }
   .btn.grande { width: auto; justify-self: start; min-width: 220px; }
-  .doble { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 40px; align-items: start; }
   .pista header { padding: 18px 40px; }
   .pista li button { padding-inline: 40px; font-size: 26px; }
   .pista .ahora button { font-size: 34px; }
+  .reloj, .fin { padding-inline: 40px; }
+  .reloj { font-size: 64px; }
   #mensaje { bottom: 28px; }
 }
 @media print {

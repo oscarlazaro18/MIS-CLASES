@@ -17,3 +17,13 @@ export function proximasClases(grupos, sesiones, borradores, ahora = new Date())
   return Array.from({ length: 8 }, (_, i) => clasesDe(sumarDias(dia, i), grupos, sesiones, borradores)).flat()
     .filter((c) => c.fecha !== dia || minutos < enMinutos(c.grupo.hora) + c.grupo.duracion);
 }
+
+/** La próxima clase de cada grupo que aún no está guardada, para prepararlas todas juntas. */
+export function porPreparar(grupos, sesiones, borradores, ahora = new Date()) {
+  const vistos = new Set();
+  return proximasClases(grupos, sesiones, borradores, ahora).filter((c) => {
+    if (vistos.has(c.grupo.id)) return false;
+    vistos.add(c.grupo.id);
+    return !c.sesion;
+  });
+}

@@ -82,12 +82,12 @@ export async function borrarBorrador(grupoId) {
   guardarDatos('borradores', resto);
 }
 
-// Bloques ya hechos de la clase abierta en pista. Solo se recuerda la última clase.
-export async function getHechos(sesionId) {
+// La clase abierta en pista: partes hechas y cuándo empezó la actual (null = sin reloj). Solo se recuerda la última.
+export async function getPista(sesionId) {
   const p = leerDatos('enPista');
-  return p.sesionId === sesionId ? p.hechos : [];
+  return p.sesionId === sesionId ? { hechos: p.hechos, desde: p.desde ?? null } : { hechos: [], desde: null };
 }
-export async function guardarHechos(sesionId, hechos) { guardarDatos('enPista', { sesionId, hechos }); }
+export async function guardarPista(sesionId, { hechos, desde }) { guardarDatos('enPista', { sesionId, hechos, desde }); }
 
 // Objetivo semanal: { id, semana, texto }. Uno por semana: el id es la fecha del lunes. Texto vacío = quitarlo.
 export async function getObjetivos() {

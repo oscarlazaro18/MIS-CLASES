@@ -8,7 +8,7 @@ import { golpesEn, interpretar } from './objetivos.js';
 
 const AZAR = 12;
 const SESIONES_SIN_REPETIR = 2;
-const SINGULAR = { calentamiento: 'Calentamiento', controles: 'Control', carros: 'Carro', situaciones: 'Situación', juegos: 'Juego' };
+export const SINGULAR = { calentamiento: 'Calentamiento', controles: 'Control', carros: 'Carro', situaciones: 'Situación', juegos: 'Juego' };
 
 /** Azar repetible entre 0 y 1 a partir de un texto. */
 function azar(semilla) {
@@ -140,7 +140,7 @@ function rellenar(bloques, i, ctx) {
   const lista = candidatos(bloque, i, bloques, ctx);
   if (lista.length) return poner(bloque, lista[0]);
   const que = bloque.sinObjetivo ? '' : bloque.clave || ctx.objetivo;
-  return { ...bloque, ...VACIO, aviso: `No hay ningún ejercicio${que ? ` de "${que}"` : ''} para este nivel sin repetir los de las últimas clases.` };
+  return { ...bloque, ...VACIO, aviso: `No hay ningún ejercicio${que ? ` de "${que}"` : ''} para este nivel sin repetir los de las últimas clases. Puedes elegir uno de la lista o escribirlo tú.` };
 }
 
 /**
@@ -160,8 +160,35 @@ export function cambiarBloque(bloques, i, contexto) {
   const bloque = bloques[i];
   if (!bloque.ejercicioIdTexto) return rellenar(bloques, i, ctx);
   const lista = candidatos(bloque, i, bloques, ctx).filter((c) => c.e.idTexto !== bloque.ejercicioIdTexto);
-  if (!lista.length) return { ...bloque, aviso: 'No hay otro ejercicio válido para este bloque.' };
+  if (!lista.length) return { ...bloque, aviso: 'No hay otro ejercicio que encaje aquí. Prueba con «Elegir de la lista».' };
   const nuevos = lista.filter((c) => !bloque.mostrados.includes(c.e.idTexto));
   if (nuevos.length) return poner(bloque, nuevos[0]);
   return { ...poner({ ...bloque, mostrados: [bloque.ejercicioIdTexto] }, lista[0]), aviso: 'Ya has visto todos los que encajan; vuelvo a empezar.' };
+}
+
+/** Todos los ejercicios que se pueden elegir a mano para el bloque i: primero los recomendados y luego el resto, con el motivo. */
+export function paraElegir(bloques, i, contexto) {
+  const ctx = { ...contexto, seguidas: vecesSeguidas(contexto.objetivo, contexto.sesiones) };
+  const bloque = bloques[i];
+  const buenos = candidatos(bloque, i, bloques, ctx).map(({ e, encaja }) => ({ e, encaja, recomendado: true, motivo: encaja.motivo }));
+  const vistos = new Set(buenos.map((c) => c.e));
+  const recientes = ctx.sesiones.slice(0, SESIONES_SIN_REPETIR).flatMap((s) => s.bloques);
+  const motivo = (e) => {
+    if (bloques.some((b, j) => j !== i && esEl(e, b))) return 'Ya está en esta clase';
+    if (recientes.some((b) => esEl(e, b))) return 'Lo hicisteis hace poco';
+    if (e.dificultad > ctx.grupo.nivel) return 'Más difícil que el nivel de la clase';
+    if (e.etiquetas.dudoso && !ctx.incluirDudosos) return 'Marcado con «?» en tus notas';
+    return apto(e, ctx.grupo, true) ? 'De otro tema' : 'Puede no ir bien a este grupo';
+  };
+  const resto = ctx.ejercicios.filter((e) => bloque.pestanas.includes(e.pestana) && !vistos.has(e))
+    .map((e) => ({ e, encaja: { motivo: 'elegido por ti' }, recomendado: false, motivo: motivo(e) }));
+  return [...buenos, ...resto];
+}
+export const ponerElegido = (bloque, { e }) => poner(bloque, { e, encaja: { motivo: 'elegido por ti' } });
+
+/** Bloque de borrador a partir de uno guardado. Si el ejercicio sigue en la base, recupera sus notas. */
+export function bloqueDe(guardado, ejercicios) {
+  const e = ejercicios.find((x) => esEl(x, guardado));
+  const { minutos: _, ...b } = guardado; // los tiempos se vuelven a repartir
+  return { ...VACIO, ...structuredClone(b), pestanas: b.pestana ? [b.pestana] : [], clave: '', aviso: '', notas: e?.notas ?? '', motivo: b.ejercicioId ? 'de la clase que repites' : '', mostrados: b.ejercicioIdTexto ? [b.ejercicioIdTexto] : [] };
 }

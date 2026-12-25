@@ -1,5 +1,5 @@
 // "Hoy": la próxima clase en grande y lo que viene después.
-import { proximasClases } from '../agenda.js';
+import { porPreparar, proximasClases } from '../agenda.js';
 import { estadoNube, estaVinculada, getAjustes, getBorradores, getGrupos, getObjetivos, getSesiones } from '../datos/repositorio.js';
 import { DIAS, diaSemana, hoy, lunesDe, resumenSemanas, sumarDias } from '../fechas.js';
 import { esc, fechaCorta } from '../ui.js';
@@ -41,11 +41,13 @@ export async function inicio() {
   const dias = [...new Set(resto.map((c) => c.fecha))];
   const semana = resumenSemanas(grupos, sesiones);
   const objetivo = objetivos.find((o) => o.semana === lunesDe(hoy()))?.texto;
+  const sinPreparar = porPreparar(grupos, sesiones, borradores).length;
   const dato = (n, t) => `<div class="estadistica"><b>${n}</b><span>${t}</span></div>`;
   return `
     ${portada(primera)}
     ${avisoNube()}${recordatorio(ajustes, sesiones)}
     <p>Objetivo de la semana: ${objetivo ? `<strong>${esc(objetivo)}</strong>. <a href="#/objetivo">Cambiar</a>` : '<a href="#/objetivo">ponlo aquí</a>'}</p>
+    ${sinPreparar > 1 ? `<div class="fila"><a class="btn secundario" href="#/semana">Preparar las ${sinPreparar} clases que faltan</a></div>` : ''}
     ${dias.map((d) => `<section class="lista"><h2>${cuando(d)}</h2><div class="lista">${resto.filter((c) => c.fecha === d).map(linea).join('')}</div></section>`).join('')}
     <section class="estadisticas" aria-label="Resumen">${dato(`${semana.hechas}/${semana.total}`, 'grupos con clase esta semana')}${dato(semana.racha, semana.racha === 1 ? 'semana seguida' : 'semanas seguidas')}</section>`;
 }

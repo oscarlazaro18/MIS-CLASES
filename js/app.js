@@ -15,10 +15,12 @@ import { vistaBase } from './vistas/base.js';
 import { vistaAjustes } from './vistas/ajustes.js';
 import { vistaMas } from './vistas/mas.js';
 import { vistaPista } from './vistas/pista.js';
+import { vistaRepetir } from './vistas/repetir.js';
+import { vistaSemana } from './vistas/semana.js';
 
 // Una vista es una función async (parametro) => HTML, donde el parámetro es lo que va tras la ruta: #/grupo/ID.
-// Puede tener .entrar(), al llegar a la sección (para empezar de cero), .clic(boton, parametro), que repinta salvo que devuelva false,
-// y .cambio(campo, parametro), que solo repinta si devuelve true.
+// Puede tener .entrar(), al llegar a la sección (para empezar de cero), .clic(boton, parametro), que repinta salvo que devuelva false
+// (si devuelve un selector, además baja hasta ahí), .cambio(campo, parametro), que solo repinta si devuelve true, y .escribir(campo), a cada tecla.
 const VISTAS = {
   inicio,
   grupos: vistaGrupos,
@@ -33,11 +35,13 @@ const VISTAS = {
   ajustes: vistaAjustes,
   mas: vistaMas,
   pista: vistaPista,
+  repetir: vistaRepetir,
+  semana: vistaSemana,
 };
-const PADRE = { grupo: 'grupos', 'editar-grupo': 'grupos', generar: 'grupos', sesion: 'historial', 'editar-sesion': 'historial' }; // sección del menú que se marca
-// En el móvil, Base de datos y Ajustes van dentro de "Más"; en el ordenador salen en la barra lateral.
+const PADRE = { grupo: 'grupos', 'editar-grupo': 'grupos', generar: 'grupos', sesion: 'historial', 'editar-sesion': 'historial', repetir: 'historial', semana: 'inicio' }; // sección del menú que se marca
+// En el móvil, Ejercicios y Ajustes van dentro de "Más"; en el ordenador salen en la barra lateral.
 const MENU = [['inicio', 'Hoy', 'hoy'], ['grupos', 'Grupos', 'grupos'], ['objetivo', 'Objetivo', 'objetivo'], ['historial', 'Historial', 'historial'],
-  ['base', 'Base de datos', 'base', 'solo-pc'], ['ajustes', 'Ajustes', 'ajustes', 'solo-pc'], ['mas', 'Más', 'mas', 'solo-movil']];
+  ['base', 'Ejercicios', 'base', 'solo-pc'], ['ajustes', 'Ajustes', 'ajustes', 'solo-pc'], ['mas', 'Más', 'mas', 'solo-movil']];
 
 const $ = (id) => document.getElementById(id);
 const partes = () => location.hash.replace(/^#\/?/, '').split('/');
@@ -70,8 +74,11 @@ $('vista').addEventListener('click', async (e) => {
   const { clic } = VISTAS[rutaActual()];
   if (!boton || !clic) return;
   const [[clave, valor] = []] = Object.entries(boton.dataset);
-  try { if (await clic(boton, parametro()) === false) return; } catch (error) { alert(error.message); return; }
+  let hecho;
+  try { hecho = await clic(boton, parametro()); } catch (error) { alert(error.message); return; }
+  if (hecho === false) return;
   await pintarVista();
+  if (typeof hecho === 'string') { $('vista').querySelector(hecho)?.scrollIntoView({ block: 'center' }); return; }
   if (clave) $('vista').querySelector(`[data-${clave}="${CSS.escape(valor)}"]`)?.focus();
 });
 $('vista').addEventListener('change', async (e) => {
@@ -81,6 +88,7 @@ $('vista').addEventListener('change', async (e) => {
     if (await cambio(e.target, parametro()) === true) await pintarVista();
   } catch (error) { alert(error.message); }
 });
+$('vista').addEventListener('input', (e) => VISTAS[rutaActual()].escribir?.(e.target));
 window.addEventListener('hashchange', async () => {
   VISTAS[rutaActual()].entrar?.();
   pintarMenu();
